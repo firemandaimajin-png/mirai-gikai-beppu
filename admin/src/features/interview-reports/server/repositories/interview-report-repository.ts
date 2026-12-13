@@ -128,14 +128,17 @@ const TOPIC_VOICE_COLUMNS =
   "id, interview_session_id, stance, role, role_title, municipality_connection, summary, is_public_by_user, is_public_by_admin, topic_voice_featured_at, created_at, interview_sessions!inner(interview_configs!inner(bill_id, bills!inner(name, source)))";
 
 /**
- * トピックス（bills.source = 'topic'）向けAIインタビューのレポートを横断取得
+ * トピックス・議案カード（bills.source = 'topic' / 'meeting'）向けAIインタビューのレポートを横断取得
  */
 export async function findTopicInterviewReports() {
   const supabase = createAdminClient();
   const { data, error } = await supabase
     .from("interview_report")
     .select(TOPIC_VOICE_COLUMNS)
-    .eq("interview_sessions.interview_configs.bills.source", "topic")
+    .in("interview_sessions.interview_configs.bills.source", [
+      "topic",
+      "meeting",
+    ])
     .order("created_at", { ascending: false });
 
   if (error) {
@@ -153,7 +156,10 @@ export async function findTopicInterviewReportById(reportId: string) {
     .from("interview_report")
     .select(TOPIC_VOICE_COLUMNS)
     .eq("id", reportId)
-    .eq("interview_sessions.interview_configs.bills.source", "topic")
+    .in("interview_sessions.interview_configs.bills.source", [
+      "topic",
+      "meeting",
+    ])
     .single();
 
   if (error) {

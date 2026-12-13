@@ -35,7 +35,7 @@ export async function setTopicVoiceFeaturedAction(
       if (!report) {
         return {
           success: false,
-          error: "トピックスのインタビュー回答ではありません",
+          error: "トピックスまたは議案カードのインタビュー回答ではありません",
         };
       }
       const blocker = getTopicVoiceFeatureBlocker(
