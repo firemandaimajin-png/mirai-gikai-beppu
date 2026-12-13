@@ -4,6 +4,7 @@ import type {
   OfficeChangeInput,
   OfficePerson,
 } from "../../shared/utils/office-change";
+import { getOfficeTermPersonFilter } from "../../shared/utils/office-change";
 
 export async function loadOfficeHistory() {
   const db = createAdminClient();
@@ -69,11 +70,12 @@ async function reopenLatestEndedTerm(
   role: "mayor" | "councillor",
   personId: string
 ) {
+  const personFilter = getOfficeTermPersonFilter(role, personId);
   const { data: openTerms, error: openError } = await db
     .from("office_terms")
     .select("id")
     .eq("role", role)
-    .eq("person_id", personId)
+    .match(personFilter)
     .is("ended_on", null)
     .limit(1);
   if (openError) {
@@ -85,7 +87,7 @@ async function reopenLatestEndedTerm(
     .from("office_terms")
     .select("id")
     .eq("role", role)
-    .eq("person_id", personId)
+    .match(personFilter)
     .not("ended_on", "is", null)
     .order("ended_on", { ascending: false })
     .order("id", { ascending: false })

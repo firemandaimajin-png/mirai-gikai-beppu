@@ -109,3 +109,17 @@ export type OfficePerson = {
   startDate?: string | null;
   termNumber?: number | null;
 };
+
+export function getOfficeTermPersonFilter(
+  role: "mayor" | "councillor",
+  personId: string
+): { mayor_id: number } | { politician_id: string } {
+  if (role === "mayor") {
+    const mayorId = Number(personId);
+    if (!Number.isSafeInteger(mayorId) || mayorId < 1) {
+      throw new Error("首長IDが不正です");
+    }
+    return { mayor_id: mayorId };
+  }
+  return { politician_id: personId };
+}

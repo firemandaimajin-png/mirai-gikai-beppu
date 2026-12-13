@@ -1,5 +1,5 @@
 import { describe, expect, it } from "vitest";
-import { officeChangeSchema } from "./office-change";
+import { getOfficeTermPersonFilter, officeChangeSchema } from "./office-change";
 
 const input = {
   role: "mayor",
@@ -14,6 +14,19 @@ const input = {
   sourceUrl: "https://www.example.com/",
 };
 describe("office changes", () => {
+  it("uses the role-specific office term foreign key", () => {
+    expect(getOfficeTermPersonFilter("mayor", "42")).toEqual({ mayor_id: 42 });
+    expect(
+      getOfficeTermPersonFilter(
+        "councillor",
+        "550e8400-e29b-41d4-a716-446655440000"
+      )
+    ).toEqual({ politician_id: "550e8400-e29b-41d4-a716-446655440000" });
+    expect(() => getOfficeTermPersonFilter("mayor", "invalid")).toThrow(
+      "首長IDが不正です"
+    );
+  });
+
   it("allows confirming only a current term's missing start date", () => {
     expect(
       officeChangeSchema.safeParse({
