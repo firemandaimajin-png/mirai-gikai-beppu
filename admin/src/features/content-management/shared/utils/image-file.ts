@@ -1,8 +1,8 @@
-export const homepageImageLimit = 5 * 1024 * 1024;
-export const homepageImageAccept = "image/png,image/jpeg,image/gif,image/webp";
+export const imageFileLimit = 5 * 1024 * 1024;
+export const imageFileAccept = "image/png,image/jpeg,image/gif,image/webp";
 
-export function validateHomepageImage(bytes: Uint8Array, mime: string): string {
-  if (!bytes.length || bytes.length > homepageImageLimit)
+export function validateImageFile(bytes: Uint8Array, mime: string): string {
+  if (!bytes.length || bytes.length > imageFileLimit)
     throw new Error("画像は5MB以下のファイルを選んでください");
   const startsWith = (signature: number[]) =>
     signature.every((value, index) => bytes[index] === value);

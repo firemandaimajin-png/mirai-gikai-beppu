@@ -159,7 +159,7 @@ describe("MayorProfileForm", () => {
     ).toBe(mayor.bio);
   });
 
-  it("saves only editable content under the original ID and retains saved data after reset", async () => {
+  it("saves edited appointment fields under the original ID and retains saved data after reset", async () => {
     const calls: MayorProfileInput[] = [];
     render(
       <MayorProfileForm
@@ -176,13 +176,17 @@ describe("MayorProfileForm", () => {
     fireEvent.change(screen.getByLabelText("氏名"), {
       target: { value: "変更後の確認用市長" },
     });
-    fireEvent.change(screen.getByLabelText("期数"), { target: { value: "" } });
+    fireEvent.change(screen.getByLabelText("就任日"), {
+      target: { value: "2024-04-01" },
+    });
+    fireEvent.change(screen.getByLabelText("期数"), { target: { value: "2" } });
     confirmPreview();
     fireEvent.click(screen.getByRole("button", { name: "変更を保存して公開" }));
     await waitFor(() => expect(calls).toHaveLength(1));
     expect(calls[0].id).toBe(mayor.id);
     expect(calls[0].content.name).toBe("変更後の確認用市長");
-    expect(calls[0].content.term_number).toBeNull();
+    expect(calls[0].content.start_date).toBe("2024-04-01");
+    expect(calls[0].content.term_number).toBe(2);
     expect(calls[0].content).not.toHaveProperty("is_current");
     expect(screen.getByRole("status").textContent).toContain("保存しました");
     expect(screen.getByRole("alert").textContent).toContain("キャッシュ更新");
@@ -193,6 +197,55 @@ describe("MayorProfileForm", () => {
     expect(screen.getByLabelText<HTMLInputElement>("氏名").value).toBe(
       "変更後の確認用市長"
     );
+  });
+
+  it("uploads a selected portrait and uses the returned URL", async () => {
+    const uploads: File[] = [];
+    render(
+      <MayorProfileForm
+        initial={mayor}
+        onSave={async () => ({})}
+        onUpload={async (input) => {
+          const file = input.get("image");
+          if (!(file instanceof File)) throw new Error("Missing image");
+          uploads.push(file);
+          return { url: "https://example.com/uploaded-mayor.jpg" };
+        }}
+      />
+    );
+    const file = new File([new Uint8Array([255, 216, 255])], "mayor.jpg", {
+      type: "image/jpeg",
+    });
+    fireEvent.change(screen.getByLabelText("顔写真のアップロード"), {
+      target: { files: [file] },
+    });
+    fireEvent.click(
+      screen.getByRole("button", { name: "顔写真をアップロード" })
+    );
+    await waitFor(() => expect(uploads).toEqual([file]));
+    expect(screen.getByLabelText<HTMLInputElement>("顔写真URL").value).toBe(
+      "https://example.com/uploaded-mayor.jpg"
+    );
+    expect(screen.getByRole("status").textContent).toContain(
+      "アップロードしました"
+    );
+  });
+
+  it("blocks preview while a portrait is selected but not uploaded", () => {
+    render(<MayorProfileForm initial={mayor} onSave={async () => ({})} />);
+    const file = new File([new Uint8Array([255, 216, 255])], "mayor.jpg", {
+      type: "image/jpeg",
+    });
+    fireEvent.change(screen.getByLabelText("顔写真のアップロード"), {
+      target: { files: [file] },
+    });
+    fireEvent.click(screen.getByRole("button", { name: "保存前に表示を確認" }));
+    expect(screen.getByRole("alert").textContent).toContain(
+      "アップロードするか"
+    );
+    expect(
+      screen.queryByRole("region", { name: "保存前の市長プロフィール" })
+    ).toBeNull();
   });
 
   it("retains edits after an explicit save failure", async () => {

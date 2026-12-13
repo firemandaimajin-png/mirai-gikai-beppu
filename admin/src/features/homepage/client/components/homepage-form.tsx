@@ -1,5 +1,6 @@
 "use client";
 
+import { isBrandColor } from "@mirai-gikai/shared/homepage/brand-palette";
 import {
   type HomepageContent,
   type HomepageField,
@@ -8,7 +9,6 @@ import {
   homepageKeys,
   parseHomepageContent,
 } from "@mirai-gikai/shared/homepage/content";
-import { isBrandColor } from "@mirai-gikai/shared/homepage/brand-palette";
 import { resolveCouncilActivityStatus } from "@mirai-gikai/shared/homepage/session-status";
 import Image from "next/image";
 import { useEffect, useRef, useState } from "react";
@@ -18,11 +18,11 @@ import { Input } from "@/components/ui/input";
 import { Label } from "@/components/ui/label";
 import { Textarea } from "@/components/ui/textarea";
 import {
-  homepageImageAccept,
-  homepageImageLimit,
-} from "../../shared/utils/image-file";
-import { resolvePreviewUrl } from "../../shared/utils/resolve-preview-url";
+  imageFileAccept,
+  imageFileLimit,
+} from "@/features/content-management/shared/utils/image-file";
 import { cn } from "@/lib/utils";
+import { resolvePreviewUrl } from "../../shared/utils/resolve-preview-url";
 
 const sections = [
   ...new Set(homepageKeys.map((key) => homepageFields[key].section)),
@@ -264,17 +264,15 @@ export function HomepageForm({
                         <Input
                           aria-label={`${field.label}のファイル`}
                           type="file"
-                          accept={homepageImageAccept}
+                          accept={imageFileAccept}
                           onChange={(event) => {
                             const file = event.target.files?.[0];
                             event.target.value = "";
                             if (!file) return;
                             invalidatePreview();
                             if (
-                              file.size > homepageImageLimit ||
-                              !homepageImageAccept
-                                .split(",")
-                                .includes(file.type)
+                              file.size > imageFileLimit ||
+                              !imageFileAccept.split(",").includes(file.type)
                             ) {
                               setError(
                                 "5MB以下のPNG・JPEG・GIF・WebPを選んでください"
