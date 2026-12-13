@@ -1,5 +1,6 @@
 "use client";
 
+import Image from "next/image";
 import Link from "next/link";
 import { useState } from "react";
 import { Button } from "@/components/ui/button";
@@ -38,6 +39,7 @@ const fields = [
 export function PoliticianManager({
   politicians,
   onSave,
+  onUpload,
   onRestore,
   onRefresh,
   scrollToForm,
@@ -46,6 +48,7 @@ export function PoliticianManager({
   onSave: (
     input: PoliticianProfileInput
   ) => Promise<{ data?: { id: string }; error?: string; warning?: string }>;
+  onUpload?: (input: FormData) => Promise<{ url?: string; error?: string }>;
   onRestore?: (
     id: string
   ) => Promise<{ data?: { id: string }; error?: string; warning?: string }>;
@@ -57,9 +60,43 @@ export function PoliticianManager({
   const [preview, setPreview] = useState<PoliticianProfileInput | null>(null);
   const [confirmed, setConfirmed] = useState(false);
   const [isSubmitting, setIsSubmitting] = useState(false);
+  const [uploading, setUploading] = useState(false);
   const [restoringId, setRestoringId] = useState<string | null>(null);
   const [error, setError] = useState("");
   const [message, setMessage] = useState("");
+
+  async function handleUpload(event: React.ChangeEvent<HTMLInputElement>) {
+    const file = event.target.files?.[0];
+    event.target.value = "";
+    if (!file || !onUpload) return;
+    setUploading(true);
+    setError("");
+    setMessage("");
+    try {
+      const formData = new FormData();
+      formData.set("image", file);
+      const result = await onUpload(formData);
+      if (result.error) {
+        setError(result.error);
+        return;
+      }
+      if (!result.url) {
+        setError("画像URLを取得できませんでした");
+        return;
+      }
+      setForm((prev) => ({ ...prev, image_url: result.url ?? "" }));
+      setPreview(null);
+      setConfirmed(false);
+      setMessage(
+        "顔写真をアップロードしました。プレビューで確認してください。"
+      );
+    } catch (uploadError) {
+      console.error("Politician photo upload error:", uploadError);
+      setError("画像をアップロードできませんでした");
+    } finally {
+      setUploading(false);
+    }
+  }
 
   async function handleRestore(politician: PoliticianProfileRecord) {
     if (!onRestore) return;
@@ -173,7 +210,7 @@ export function PoliticianManager({
         {error && <p role="alert">{error}</p>}
         {message && <p role="status">{message}</p>}
         <form onSubmit={handleSubmit}>
-          <fieldset disabled={isSubmitting} className="space-y-5">
+          <fieldset disabled={isSubmitting || uploading} className="space-y-5">
             <div className="grid gap-4 md:grid-cols-2">
               {fields.map((field) => (
                 <div key={field.key} className="space-y-2">
@@ -194,6 +231,22 @@ export function PoliticianManager({
                       setMessage("");
                     }}
                   />
+                  {field.key === "image_url" && onUpload && (
+                    <div className="space-y-1 pt-1">
+                      <Input
+                        type="file"
+                        accept="image/png,image/jpeg,image/gif,image/webp"
+                        aria-label="顔写真をアップロード"
+                        disabled={isSubmitting || uploading}
+                        onChange={handleUpload}
+                      />
+                      <p className="text-xs text-muted-foreground">
+                        {uploading
+                          ? "アップロード中..."
+                          : "PNG・JPEG・GIF・WebP（5MB以下）をアップロードすると顔写真URLが自動入力されます。"}
+                      </p>
+                    </div>
+                  )}
                 </div>
               ))}
             </div>
@@ -205,7 +258,19 @@ export function PoliticianManager({
                 aria-label="保存前の議員情報"
                 className="space-y-3 rounded-lg border p-4"
               >
-                <h3 className="font-semibold">{preview.name}</h3>
+                <div className="flex items-center gap-4">
+                  {preview.image_url && (
+                    <Image
+                      src={preview.image_url}
+                      alt="顔写真プレビュー"
+                      width={96}
+                      height={96}
+                      unoptimized
+                      className="size-24 rounded-full object-cover"
+                    />
+                  )}
+                  <h3 className="font-semibold">{preview.name}</h3>
+                </div>
                 <dl className="space-y-2 text-sm">
                   {fields.map((field) => {
                     const displayValue = field.key.startsWith("sns_")
@@ -264,7 +329,7 @@ export function PoliticianManager({
               )}
               <Button
                 type="submit"
-                disabled={isSubmitting || !preview || !confirmed}
+                disabled={isSubmitting || uploading || !preview || !confirmed}
               >
                 {isSubmitting
                   ? "保存中..."
@@ -306,7 +371,7 @@ export function PoliticianManager({
                     variant="outline"
                     size="sm"
                     aria-label={`${politician.name}を現職に戻す`}
-                    disabled={isSubmitting || restoringId !== null}
+                    disabled={isSubmitting || uploading || restoringId !== null}
                     onClick={() => handleRestore(politician)}
                   >
                     {restoringId === politician.id ? "処理中..." : "現職に戻す"}
@@ -317,7 +382,7 @@ export function PoliticianManager({
                   variant="outline"
                   size="sm"
                   aria-label={`${politician.name}を編集`}
-                  disabled={isSubmitting || restoringId !== null}
+                  disabled={isSubmitting || uploading || restoringId !== null}
                   onClick={() => startEditing(politician)}
                 >
                   編集
