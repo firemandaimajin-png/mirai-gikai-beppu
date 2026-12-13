@@ -44,5 +44,16 @@ describe("GeneralQuestionsBrowser", () => {
     expect(
       screen.getByText(/朝一番に電話が繋がらないという保護者の声が多い/)
     ).toBeTruthy();
+
+    const bubbleRows = document.querySelectorAll(".flex.items-start");
+    expect(bubbleRows.length).toBeGreaterThanOrEqual(2);
+    expect(document.querySelectorAll(".flex.items-end")).toHaveLength(0);
+    const avatars = document.querySelectorAll(
+      '.flex.items-start [data-slot="avatar"].size-9'
+    );
+    expect(avatars.length).toBeGreaterThanOrEqual(2);
+    for (const avatar of avatars) {
+      expect(avatar.className).toContain("mt-5");
+    }
   });
 });

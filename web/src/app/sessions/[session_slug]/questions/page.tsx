@@ -51,7 +51,8 @@ export default async function SessionQuestionsPage({ params }: Props) {
           {session.name}の一般質問
         </h1>
         <p className="mt-2 text-sm text-mirai-text-secondary">
-          議員が問い、市が答えた。あなたの暮らしに関わる取り組みをテーマ別にまとめました。
+          議員が問い、{siteConfig.municipalityKind}
+          が答えた。あなたの暮らしに関わる取り組みをテーマ別にまとめました。
         </p>
       </div>
       <SessionTopicsView questions={questions} />
