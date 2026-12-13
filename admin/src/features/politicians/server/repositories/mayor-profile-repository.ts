@@ -79,7 +79,7 @@ export async function saveMayorProfile(input: MayorProfileInput) {
   const result = input.id
     ? await supabase
         .from("mayor_profile")
-        .update(content)
+        .update(input.content)
         .eq("id", input.id)
         .select(profileColumns)
         .maybeSingle()

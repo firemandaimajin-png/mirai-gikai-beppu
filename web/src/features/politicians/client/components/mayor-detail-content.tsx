@@ -94,7 +94,7 @@ export function MayorDetailContent({
       )}
 
       <header className="relative isolate mb-8 mt-6 overflow-hidden rounded-2xl border border-brand-accent p-5 sm:p-6">
-        <PhotoBackground variant="contain" tone="pink" />
+        <PhotoBackground variant="contain" tone="pink" page="mayor" />
         <p className="text-sm font-semibold text-mirai-text-secondary">
           {siteConfig.cityName}
         </p>

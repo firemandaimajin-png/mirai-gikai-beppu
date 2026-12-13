@@ -8,6 +8,7 @@ export type TopicVoiceRow = {
   sessionId: string;
   billId: string;
   topicTitle: string;
+  source?: string | null;
   stance: string | null;
   role: string | null;
   roleTitle: string | null;
@@ -22,9 +23,14 @@ export type TopicVoiceRow = {
 export type TopicVoiceGroup = {
   billId: string;
   topicTitle: string;
+  source?: string | null;
   featuredCount: number;
   reports: TopicVoiceRow[];
 };
+
+export function getTopicVoiceSourceLabel(source?: string | null): string {
+  return source === "meeting" ? "議案カード" : "トピックス";
+}
 
 export function getTopicVoiceStatusLabel(
   report: Pick<
@@ -78,7 +84,10 @@ export function normalizeTopicVoiceRow(
       | null
   );
   const bill = firstOf(
-    config?.bills as { name: string } | { name: string }[] | null
+    config?.bills as
+      | { name: string; source?: string | null }
+      | { name: string; source?: string | null }[]
+      | null
   );
   if (!config || !bill) return null;
 
@@ -87,6 +96,7 @@ export function normalizeTopicVoiceRow(
     sessionId: raw.interview_session_id,
     billId: config.bill_id,
     topicTitle: bill.name,
+    source: bill.source ?? null,
     stance: raw.stance,
     role: raw.role,
     roleTitle: raw.role_title,
@@ -113,6 +123,7 @@ export function groupTopicVoicesByTopic(
       group = {
         billId: row.billId,
         topicTitle: row.topicTitle,
+        source: row.source ?? null,
         featuredCount: 0,
         reports: [],
       };

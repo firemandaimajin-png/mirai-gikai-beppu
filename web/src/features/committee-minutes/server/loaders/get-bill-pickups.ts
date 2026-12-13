@@ -13,7 +13,7 @@ import {
   addBillPickupTitles,
   addBillPickupUpdatedAt,
   buildBillPickupItems,
-  sortBillPickupItemsByUpdatedAt,
+  sortBillPickupItemsByLatestReferenceDate,
 } from "../../shared/utils/build-bill-pickup-items";
 import { getAllMeetingsAndCommittees } from "./get-all-meetings";
 
@@ -39,7 +39,7 @@ export async function getBillPickups() {
       tags.map((tag) => tag.label)
     );
   }
-  return sortBillPickupItemsByUpdatedAt(
+  return sortBillPickupItemsByLatestReferenceDate(
     addBillPickupStatuses(
       addBillPickupUpdatedAt(
         addBillPickupTitles(

@@ -10,7 +10,10 @@ import { BillContent } from "@/features/bills/server/components/bill-detail/bill
 import { getPublishedArticles } from "@/features/bills/server/loaders/get-articles";
 import { getBillContentWithDifficulty } from "@/features/bills/server/loaders/helpers/get-bill-content";
 import type { BillStatusEnum } from "@/features/bills/shared/types";
-import { getRecordedPoliticians } from "@/features/politicians/server/loaders/get-published-politicians";
+import {
+  getPublishedPoliticians,
+  getRecordedPoliticians,
+} from "@/features/politicians/server/loaders/get-published-politicians";
 import { groupPoliticiansByFaction } from "@/features/politicians/shared/utils/group-politicians-by-faction";
 import { BillVoteSection } from "../../shared/components/bill-vote-section";
 import { buildTopicBillDetail } from "../../shared/utils/build-topic-bill-detail";
@@ -37,13 +40,20 @@ export async function BillPickupDetailView({
     getDifficultyLevel(),
     getBillVoteSnapshot(id),
   ]);
-  const [content, hardContent, articles, politicians] = await Promise.all([
+  const [
+    content,
+    hardContent,
+    articles,
+    recordedPoliticians,
+    publishedPoliticians,
+  ] = await Promise.all([
     getBillContentWithDifficulty(id, "normal"),
     level === "hard"
       ? getBillContentWithDifficulty(id, "hard")
       : Promise.resolve(null),
     getPublishedArticles(),
     voteSnapshot ? getRecordedPoliticians() : Promise.resolve([]),
+    voteSnapshot ? getPublishedPoliticians() : Promise.resolve([]),
   ]);
   if (!content?.content) {
     throw new Error(`議案の詳細本文が見つかりません: ${id}`);
@@ -155,15 +165,20 @@ export async function BillPickupDetailView({
         <BillVoteSection
           snapshot={voteSnapshot}
           profiles={
-            new Map(
-              politicians.map((politician) => [politician.id, politician.name])
-            )
+            new Map([
+              ...recordedPoliticians.map(
+                (politician) => [politician.id, politician.name] as const
+              ),
+              ...publishedPoliticians.map(
+                (politician) => [politician.id, politician.name] as const
+              ),
+            ])
           }
           currentFactions={
             new Set(
-              groupPoliticiansByFaction(
-                politicians.filter((person) => person.is_current)
-              ).map((group) => group.displayName)
+              groupPoliticiansByFaction(publishedPoliticians).map(
+                (group) => group.displayName
+              )
             )
           }
         />

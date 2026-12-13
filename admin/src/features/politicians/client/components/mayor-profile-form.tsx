@@ -10,9 +10,9 @@ import { Label } from "@/components/ui/label";
 import { Textarea } from "@/components/ui/textarea";
 import { siteConfig } from "@/config/site.config";
 import {
-  homepageImageAccept,
-  homepageImageLimit,
-} from "@/features/homepage/shared/utils/image-file";
+  imageFileAccept,
+  imageFileLimit,
+} from "@/features/content-management/shared/utils/image-file";
 import {
   getMayorProfileFormValues,
   type MayorProfileContent,
@@ -74,13 +74,12 @@ export function MayorProfileForm({
   const [preview, setPreview] = useState<MayorProfileContent | null>(null);
   const [confirmed, setConfirmed] = useState(false);
   const [submitting, setSubmitting] = useState(false);
-  const [uploading, setUploading] = useState(false);
-  const [imageFile, setImageFile] = useState<File | null>(null);
   const [restoring, setRestoring] = useState(false);
+  const [imageFile, setImageFile] = useState<File | null>(null);
+  const [uploadingImage, setUploadingImage] = useState(false);
   const [error, setError] = useState("");
   const [message, setMessage] = useState("");
   const errorRef = useRef<HTMLParagraphElement>(null);
-  const imageInputRef = useRef<HTMLInputElement>(null);
   useEffect(() => {
     if (error) errorRef.current?.scrollIntoView?.({ block: "center" });
   }, [error]);
@@ -120,9 +119,35 @@ export function MayorProfileForm({
     setMessage("");
   }
 
+  async function uploadImage() {
+    if (!imageFile || !onUpload) return;
+    setUploadingImage(true);
+    setError("");
+    setMessage("");
+    try {
+      const input = new FormData();
+      input.set("image", imageFile);
+      const result = await onUpload(input);
+      if (!result.url) {
+        setError(result.error ?? "アップロード結果を確認できませんでした");
+        return;
+      }
+      changeField("image_url", result.url);
+      setImageFile(null);
+      setMessage(
+        "顔写真をアップロードしました。プロフィールの保存後に公開されます。"
+      );
+    } catch (uploadError) {
+      console.error("Mayor image upload error:", uploadError);
+      setError("顔写真をアップロードできませんでした");
+    } finally {
+      setUploadingImage(false);
+    }
+  }
+
   function showPreview() {
     if (imageFile) {
-      setError("選択した画像をアップロードしてからプレビューしてください");
+      setError("選択中の顔写真をアップロードするか、選択を取り消してください");
       setPreview(null);
       setConfirmed(false);
       return;
@@ -141,45 +166,15 @@ export function MayorProfileForm({
   function resetForm() {
     setForm(getMayorProfileFormValues(saved));
     setImageFile(null);
-    if (imageInputRef.current) imageInputRef.current.value = "";
     setPreview(null);
     setConfirmed(false);
     setError("");
     setMessage("");
   }
 
-  async function uploadImage() {
-    if (!imageFile || !onUpload) return;
-    if (imageFile.size > homepageImageLimit) {
-      setError("5MB以下の画像ファイルを選んでください");
-      return;
-    }
-    setUploading(true);
-    setError("");
-    setMessage("");
-    try {
-      const input = new FormData();
-      input.set("image", imageFile);
-      const result = await onUpload(input);
-      if (!result.url) {
-        setError(result.error ?? "アップロード結果を確認できませんでした");
-        return;
-      }
-      changeField("image_url", result.url);
-      setImageFile(null);
-      if (imageInputRef.current) imageInputRef.current.value = "";
-      setMessage("顔写真をアップロードしました。URL欄に設定しました。");
-    } catch (uploadError) {
-      console.error("Mayor image upload failed:", uploadError);
-      setError("顔写真をアップロードできませんでした");
-    } finally {
-      setUploading(false);
-    }
-  }
-
   async function submit(event: React.FormEvent<HTMLFormElement>) {
     event.preventDefault();
-    if (!preview || !confirmed) {
+    if (!preview || !confirmed || imageFile) {
       setError(
         "先に「保存前に表示を確認」を押し、内容を確認してから確認欄にチェックしてください"
       );
@@ -213,7 +208,6 @@ export function MayorProfileForm({
       setSaved(result.data);
       setForm(getMayorProfileFormValues(result.data));
       setImageFile(null);
-      if (imageInputRef.current) imageInputRef.current.value = "";
       setPreview(null);
       setConfirmed(false);
       if (!saved.id) {
@@ -258,7 +252,7 @@ export function MayorProfileForm({
         </div>
       )}
       <fieldset
-        disabled={submitting || restoring || uploading}
+        disabled={submitting || restoring || uploadingImage}
         className="space-y-5"
       >
         <div className="grid gap-4 md:grid-cols-2">
@@ -285,32 +279,50 @@ export function MayorProfileForm({
           新規登録時は就任日・期数も入力できます。人物は非現職で保存され、公開には「交代と任期履歴」で公式出典を確認して任期を登録する必要があります。登録済み人物の任期変更は同画面で行います。
         </p>
         <div className="space-y-2">
-          <Label htmlFor="mayor-image-upload">顔写真をアップロード</Label>
-          <div className="flex flex-wrap items-center gap-3">
-            <Input
-              id="mayor-image-upload"
-              ref={imageInputRef}
-              type="file"
-              accept={homepageImageAccept}
-              onChange={(event) => {
-                setImageFile(event.target.files?.[0] ?? null);
-                setError("");
-                setPreview(null);
-                setConfirmed(false);
-                setMessage("");
-              }}
-            />
-            <Button
-              type="button"
-              variant="outline"
-              disabled={!imageFile || !onUpload || uploading}
-              onClick={uploadImage}
-            >
-              {uploading ? "アップロード中..." : "顔写真をアップロード"}
-            </Button>
-          </div>
+          <Label htmlFor="mayor-image-file">顔写真のアップロード</Label>
+          <Input
+            id="mayor-image-file"
+            type="file"
+            accept={imageFileAccept}
+            disabled={!onUpload || uploadingImage}
+            onChange={(event) => {
+              const file = event.target.files?.[0];
+              event.target.value = "";
+              if (!file) return;
+              if (
+                file.size > imageFileLimit ||
+                !imageFileAccept.split(",").includes(file.type)
+              ) {
+                setError("5MB以下のPNG・JPEG・GIF・WebPを選んでください");
+                return;
+              }
+              setImageFile(file);
+              setError("");
+            }}
+          />
+          {imageFile && (
+            <div className="flex flex-wrap items-center gap-2">
+              <span className="text-sm">{imageFile.name}</span>
+              <Button
+                type="button"
+                variant="outline"
+                disabled={uploadingImage}
+                onClick={uploadImage}
+              >
+                {uploadingImage ? "アップロード中..." : "顔写真をアップロード"}
+              </Button>
+              <Button
+                type="button"
+                variant="outline"
+                disabled={uploadingImage}
+                onClick={() => setImageFile(null)}
+              >
+                選択を取り消す
+              </Button>
+            </div>
+          )}
           <p className="text-sm text-muted-foreground">
-            PNG・JPEG・GIF・WebP（5MB以下）。アップロードすると公開URLが顔写真URL欄に入ります。URLを直接入力する方法も使えます。
+            PNG・JPEG・GIF・WebP（5MB以下）。アップロードした画像は公開URLに保存されます。利用権限のない画像は選ばないでください。
           </p>
         </div>
         <div className="space-y-4 rounded-lg border p-4">
@@ -468,7 +480,7 @@ export function MayorProfileForm({
           <Button type="button" variant="outline" onClick={resetForm}>
             変更を取り消す
           </Button>
-          <Button type="submit" disabled={submitting || uploading}>
+          <Button type="submit" disabled={submitting || uploadingImage}>
             {submitting
               ? "保存中..."
               : saved.id

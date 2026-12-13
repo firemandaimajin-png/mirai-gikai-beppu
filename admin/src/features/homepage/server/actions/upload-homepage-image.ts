@@ -4,18 +4,18 @@ import { randomUUID } from "node:crypto";
 import { createAdminClient } from "@mirai-gikai/supabase";
 import { requireAdmin } from "@/features/auth/server/lib/auth-server";
 import {
-  homepageImageLimit,
-  validateHomepageImage,
-} from "../../shared/utils/image-file";
+  imageFileLimit,
+  validateImageFile,
+} from "@/features/content-management/shared/utils/image-file";
 
 export async function uploadHomepageImage(input: FormData) {
   await requireAdmin();
   try {
     const file = input.get("image");
-    if (!(file instanceof File) || file.size > homepageImageLimit)
+    if (!(file instanceof File) || file.size > imageFileLimit)
       throw new Error("5MB以下の画像ファイルを選んでください");
     const bytes = new Uint8Array(await file.arrayBuffer());
-    const extension = validateHomepageImage(bytes, file.type);
+    const extension = validateImageFile(bytes, file.type);
     const storage = createAdminClient().storage.from("homepage-images");
     const path = `${randomUUID()}.${extension}`;
     const { error } = await storage.upload(path, bytes, {

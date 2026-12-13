@@ -167,40 +167,6 @@ describe("PoliticianManager", () => {
     expect(saved[0].standing_committee).toBeNull();
   });
 
-  it("uploads a councillor portrait and writes its URL into the profile", async () => {
-    const uploadedFileNames: string[] = [];
-    render(
-      <PoliticianManager
-        politicians={[]}
-        onSave={async () => ({})}
-        onUpload={async (input) => {
-          const file = input.get("image");
-          if (file instanceof File) uploadedFileNames.push(file.name);
-          return { url: "https://example.com/uploaded-councillor.png" };
-        }}
-        onRefresh={() => {}}
-        scrollToForm={() => {}}
-      />
-    );
-    fireEvent.change(screen.getByLabelText("顔写真をアップロード"), {
-      target: {
-        files: [new File(["image"], "councillor.png", { type: "image/png" })],
-      },
-    });
-    fireEvent.click(
-      screen.getByRole("button", { name: "顔写真をアップロード" })
-    );
-    await waitFor(() => {
-      expect(screen.getByLabelText<HTMLInputElement>("顔写真URL").value).toBe(
-        "https://example.com/uploaded-councillor.png"
-      );
-    });
-    expect(uploadedFileNames).toEqual(["councillor.png"]);
-    expect(screen.getByRole("status").textContent).toContain(
-      "URL欄に設定しました"
-    );
-  });
-
   it("shows failed saves without clearing edits, and warns about stale public caches", async () => {
     let attempts = 0;
     render(
@@ -264,6 +230,50 @@ describe("PoliticianManager", () => {
     expect(refreshed).toBe(1);
     expect(screen.getByRole("status").textContent).toContain(
       "現職に戻しました"
+    );
+  });
+
+  it("uploads a photo file and populates image_url automatically", async () => {
+    const uploadedForms: FormData[] = [];
+    render(
+      <PoliticianManager
+        politicians={[politician]}
+        onSave={async () => ({ data: { id: politician.id } })}
+        onUpload={async (formData) => {
+          uploadedForms.push(formData);
+          return { url: "https://example.com/uploaded-politician.png" };
+        }}
+        onRefresh={() => {}}
+        scrollToForm={() => {}}
+      />
+    );
+
+    const fileInput = screen.getByLabelText<HTMLInputElement>(
+      "顔写真をアップロード"
+    );
+    const file = new File(["dummy"], "photo.png", { type: "image/png" });
+    fireEvent.change(fileInput, { target: { files: [file] } });
+
+    await waitFor(() => expect(uploadedForms).toHaveLength(1));
+    expect(uploadedForms[0].get("image")).toBe(file);
+    expect(screen.getByLabelText<HTMLInputElement>("顔写真URL").value).toBe(
+      "https://example.com/uploaded-politician.png"
+    );
+    expect(screen.getByRole("status").textContent).toContain(
+      "顔写真をアップロードしました"
+    );
+
+    fireEvent.change(screen.getByLabelText("氏名"), {
+      target: { value: "写真テスト議員" },
+    });
+    fireEvent.change(screen.getByLabelText("議席番号"), {
+      target: { value: "10" },
+    });
+    fireEvent.click(screen.getByRole("button", { name: "保存前に表示を確認" }));
+    const previewImg =
+      screen.getByAltText<HTMLImageElement>("顔写真プレビュー");
+    expect(previewImg.getAttribute("src")).toBe(
+      "https://example.com/uploaded-politician.png"
     );
   });
 });

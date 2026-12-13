@@ -10,8 +10,8 @@ import {
   collectQuestionTags,
   filterQuestionsByTag,
   formatQuestionerHonorific,
-  type QuestionExchangeTurn,
   type QuestionBrowserItem,
+  type QuestionExchangeTurn,
 } from "../../shared/utils/general-question-view";
 
 function ExchangeBubble({
@@ -26,7 +26,7 @@ function ExchangeBubble({
 
   if (isQuestioner) {
     return (
-      <div className="flex items-end justify-end gap-2">
+      <div className="flex items-start justify-end gap-2">
         <div className="max-w-[82%]">
           <p className="mb-1 text-right text-xs text-mirai-text-secondary">
             {formatQuestionerHonorific(turn.speakerLabel)}（{turn.turnType}）
@@ -37,7 +37,7 @@ function ExchangeBubble({
             </p>
           </div>
         </div>
-        <Avatar className="size-9 shrink-0">
+        <Avatar className="mt-5 size-9 shrink-0">
           <AvatarImage src={turn.avatarUrl ?? undefined} alt="" />
           <AvatarFallback className="bg-primary text-primary-foreground">
             <User aria-hidden="true" className="h-4 w-4" />
@@ -48,8 +48,8 @@ function ExchangeBubble({
   }
 
   return (
-    <div className="flex items-end gap-2">
-      <Avatar className="size-9 shrink-0 border border-border">
+    <div className="flex items-start gap-2">
+      <Avatar className="mt-5 size-9 shrink-0 border border-border">
         <AvatarImage src={turn.avatarUrl ?? undefined} alt="" />
         <AvatarFallback className="bg-mirai-surface-muted text-mirai-text-secondary">
           <MessageCircle aria-hidden="true" className="h-4 w-4" />

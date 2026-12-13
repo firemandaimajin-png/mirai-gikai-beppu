@@ -1,15 +1,12 @@
 "use client";
 
+import Image from "next/image";
 import Link from "next/link";
-import { useRef, useState } from "react";
+import { useState } from "react";
 import { Button } from "@/components/ui/button";
 import { Checkbox } from "@/components/ui/checkbox";
 import { Input } from "@/components/ui/input";
 import { Label } from "@/components/ui/label";
-import {
-  homepageImageAccept,
-  homepageImageLimit,
-} from "@/features/homepage/shared/utils/image-file";
 import {
   getPoliticianProfileFormValues,
   type PoliticianProfileInput,
@@ -63,12 +60,43 @@ export function PoliticianManager({
   const [preview, setPreview] = useState<PoliticianProfileInput | null>(null);
   const [confirmed, setConfirmed] = useState(false);
   const [isSubmitting, setIsSubmitting] = useState(false);
-  const [isUploadingImage, setIsUploadingImage] = useState(false);
-  const [imageFile, setImageFile] = useState<File | null>(null);
-  const imageInputRef = useRef<HTMLInputElement>(null);
+  const [uploading, setUploading] = useState(false);
   const [restoringId, setRestoringId] = useState<string | null>(null);
   const [error, setError] = useState("");
   const [message, setMessage] = useState("");
+
+  async function handleUpload(event: React.ChangeEvent<HTMLInputElement>) {
+    const file = event.target.files?.[0];
+    event.target.value = "";
+    if (!file || !onUpload) return;
+    setUploading(true);
+    setError("");
+    setMessage("");
+    try {
+      const formData = new FormData();
+      formData.set("image", file);
+      const result = await onUpload(formData);
+      if (result.error) {
+        setError(result.error);
+        return;
+      }
+      if (!result.url) {
+        setError("画像URLを取得できませんでした");
+        return;
+      }
+      setForm((prev) => ({ ...prev, image_url: result.url ?? "" }));
+      setPreview(null);
+      setConfirmed(false);
+      setMessage(
+        "顔写真をアップロードしました。プレビューで確認してください。"
+      );
+    } catch (uploadError) {
+      console.error("Politician photo upload error:", uploadError);
+      setError("画像をアップロードできませんでした");
+    } finally {
+      setUploading(false);
+    }
+  }
 
   async function handleRestore(politician: PoliticianProfileRecord) {
     if (!onRestore) return;
@@ -95,8 +123,6 @@ export function PoliticianManager({
   function startEditing(politician?: PoliticianProfileRecord) {
     setEditingId(politician?.id);
     setForm(getPoliticianProfileFormValues(politician));
-    setImageFile(null);
-    if (imageInputRef.current) imageInputRef.current.value = "";
     setPreview(null);
     setConfirmed(false);
     setError("");
@@ -105,12 +131,6 @@ export function PoliticianManager({
   }
 
   function showPreview() {
-    if (imageFile) {
-      setError("選択した画像をアップロードしてからプレビューしてください");
-      setPreview(null);
-      setConfirmed(false);
-      return;
-    }
     const result = parsePoliticianProfileForm(form, editingId);
     if (!result.success) {
       setError(result.error.issues.map((issue) => issue.message).join("、"));
@@ -120,37 +140,6 @@ export function PoliticianManager({
     }
     setError("");
     setPreview(result.data);
-  }
-
-  async function uploadImage() {
-    if (!imageFile || !onUpload) return;
-    if (imageFile.size > homepageImageLimit) {
-      setError("5MB以下の画像ファイルを選んでください");
-      return;
-    }
-    setIsUploadingImage(true);
-    setError("");
-    setMessage("");
-    try {
-      const input = new FormData();
-      input.set("image", imageFile);
-      const result = await onUpload(input);
-      if (!result.url) {
-        setError(result.error ?? "アップロード結果を確認できませんでした");
-        return;
-      }
-      setForm((current) => ({ ...current, image_url: result.url ?? "" }));
-      setImageFile(null);
-      if (imageInputRef.current) imageInputRef.current.value = "";
-      setPreview(null);
-      setConfirmed(false);
-      setMessage("顔写真をアップロードしました。URL欄に設定しました。");
-    } catch (uploadError) {
-      console.error("Politician image upload failed:", uploadError);
-      setError("議員写真をアップロードできませんでした");
-    } finally {
-      setIsUploadingImage(false);
-    }
   }
 
   async function handleSubmit(event: React.FormEvent<HTMLFormElement>) {
@@ -176,8 +165,6 @@ export function PoliticianManager({
       }
       setEditingId(undefined);
       setForm(getPoliticianProfileFormValues());
-      setImageFile(null);
-      if (imageInputRef.current) imageInputRef.current.value = "";
       setPreview(null);
       setConfirmed(false);
       setMessage(
@@ -223,10 +210,7 @@ export function PoliticianManager({
         {error && <p role="alert">{error}</p>}
         {message && <p role="status">{message}</p>}
         <form onSubmit={handleSubmit}>
-          <fieldset
-            disabled={isSubmitting || isUploadingImage}
-            className="space-y-5"
-          >
+          <fieldset disabled={isSubmitting || uploading} className="space-y-5">
             <div className="grid gap-4 md:grid-cols-2">
               {fields.map((field) => (
                 <div key={field.key} className="space-y-2">
@@ -247,41 +231,24 @@ export function PoliticianManager({
                       setMessage("");
                     }}
                   />
+                  {field.key === "image_url" && onUpload && (
+                    <div className="space-y-1 pt-1">
+                      <Input
+                        type="file"
+                        accept="image/png,image/jpeg,image/gif,image/webp"
+                        aria-label="顔写真をアップロード"
+                        disabled={isSubmitting || uploading}
+                        onChange={handleUpload}
+                      />
+                      <p className="text-xs text-muted-foreground">
+                        {uploading
+                          ? "アップロード中..."
+                          : "PNG・JPEG・GIF・WebP（5MB以下）をアップロードすると顔写真URLが自動入力されます。"}
+                      </p>
+                    </div>
+                  )}
                 </div>
               ))}
-            </div>
-            <div className="space-y-2">
-              <Label htmlFor="politician-image-upload">
-                顔写真をアップロード
-              </Label>
-              <div className="flex flex-wrap items-center gap-3">
-                <Input
-                  id="politician-image-upload"
-                  ref={imageInputRef}
-                  type="file"
-                  accept={homepageImageAccept}
-                  onChange={(event) => {
-                    setImageFile(event.target.files?.[0] ?? null);
-                    setError("");
-                    setPreview(null);
-                    setConfirmed(false);
-                    setMessage("");
-                  }}
-                />
-                <Button
-                  type="button"
-                  variant="outline"
-                  disabled={!imageFile || !onUpload || isUploadingImage}
-                  onClick={uploadImage}
-                >
-                  {isUploadingImage
-                    ? "アップロード中..."
-                    : "顔写真をアップロード"}
-                </Button>
-              </div>
-              <p className="text-sm text-muted-foreground">
-                PNG・JPEG・GIF・WebP（5MB以下）。アップロードすると公開URLが顔写真URL欄に入ります。URLを直接入力する方法も使えます。
-              </p>
             </div>
             <Button type="button" variant="outline" onClick={showPreview}>
               保存前に表示を確認
@@ -291,7 +258,19 @@ export function PoliticianManager({
                 aria-label="保存前の議員情報"
                 className="space-y-3 rounded-lg border p-4"
               >
-                <h3 className="font-semibold">{preview.name}</h3>
+                <div className="flex items-center gap-4">
+                  {preview.image_url && (
+                    <Image
+                      src={preview.image_url}
+                      alt="顔写真プレビュー"
+                      width={96}
+                      height={96}
+                      unoptimized
+                      className="size-24 rounded-full object-cover"
+                    />
+                  )}
+                  <h3 className="font-semibold">{preview.name}</h3>
+                </div>
                 <dl className="space-y-2 text-sm">
                   {fields.map((field) => {
                     const displayValue = field.key.startsWith("sns_")
@@ -350,7 +329,7 @@ export function PoliticianManager({
               )}
               <Button
                 type="submit"
-                disabled={isSubmitting || !preview || !confirmed}
+                disabled={isSubmitting || uploading || !preview || !confirmed}
               >
                 {isSubmitting
                   ? "保存中..."
@@ -392,7 +371,7 @@ export function PoliticianManager({
                     variant="outline"
                     size="sm"
                     aria-label={`${politician.name}を現職に戻す`}
-                    disabled={isSubmitting || restoringId !== null}
+                    disabled={isSubmitting || uploading || restoringId !== null}
                     onClick={() => handleRestore(politician)}
                   >
                     {restoringId === politician.id ? "処理中..." : "現職に戻す"}
@@ -403,7 +382,7 @@ export function PoliticianManager({
                   variant="outline"
                   size="sm"
                   aria-label={`${politician.name}を編集`}
-                  disabled={isSubmitting || restoringId !== null}
+                  disabled={isSubmitting || uploading || restoringId !== null}
                   onClick={() => startEditing(politician)}
                 >
                   編集

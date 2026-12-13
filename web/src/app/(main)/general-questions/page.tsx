@@ -1,7 +1,7 @@
 import type { Metadata } from "next";
-import { GeneralQuestionsBrowser } from "@/features/general-questions/client/components/general-questions-browser";
 import { Container } from "@/components/layouts/container";
 import { siteConfig } from "@/config/site.config";
+import { GeneralQuestionsBrowser } from "@/features/general-questions/client/components/general-questions-browser";
 import { loadGeneralQuestions } from "@/features/general-questions/server/loaders/load-general-questions";
 
 export const dynamic = "force-dynamic";
@@ -34,7 +34,9 @@ export default async function GeneralQuestionsPage({
             議員の質問と{siteConfig.municipalityKind}のこたえ（一般質問）
           </h1>
           <p className="text-sm text-mirai-text-secondary">
-            暮らしやまちの課題について、議員が市に質問し、市が答えた内容（一般質問）をわかりやすくまとめました。気になるカードを選ぶと、詳しいやりとりや関連する議事録、議員のプロフィールを確認できます。
+            暮らしやまちの課題について、議員が{siteConfig.municipalityKind}
+            に質問し、{siteConfig.municipalityKind}
+            が答えた内容（一般質問）をわかりやすくまとめました。気になるカードを選ぶと、詳しいやりとりや関連する議事録、議員のプロフィールを確認できます。
           </p>
         </header>
         {questions.length > 0 ? (

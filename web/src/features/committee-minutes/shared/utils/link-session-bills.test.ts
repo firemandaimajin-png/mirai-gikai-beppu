@@ -420,4 +420,78 @@ describe("linkSessionBills", () => {
       expect(result[0].billId).toBeNull();
     });
   });
+
+  describe("explicit billId fallback", () => {
+    it("preserves explicit billId for a published bill without a linked council session", () => {
+      const result = linkSessionBills(
+        [
+          {
+            number: "議第57号",
+            name: "議事録の議案名",
+            description: null,
+            result: null,
+            billId: "unlinked-session-bill",
+          },
+          {
+            number: null,
+            name: "番号なしの議案",
+            description: null,
+            result: null,
+            billId: "unlinked-session-bill",
+          },
+        ],
+        [
+          {
+            id: "unlinked-session-bill",
+            name: "公開サイトの議案名",
+            bill_number: "議第57号",
+            sessionName: null,
+            sessionStartDate: null,
+            sessionEndDate: null,
+          },
+        ],
+        "令和8年第2回定例会",
+        "2026-06-12"
+      );
+
+      expect(result[0].billId).toBe("unlinked-session-bill");
+      expect(result[1].billId).toBe("unlinked-session-bill");
+    });
+
+    it("clears explicit billId when the bill is unpublished or from a different year", () => {
+      const result = linkSessionBills(
+        [
+          {
+            number: "議第57号",
+            name: "非公開議案",
+            description: null,
+            result: null,
+            billId: "unpublished-bill",
+          },
+          {
+            number: "議第57号",
+            name: "別年度の議案",
+            description: null,
+            result: null,
+            billId: "other-year-bill",
+          },
+        ],
+        [
+          {
+            id: "other-year-bill",
+            name: "別年度の公開議案",
+            bill_number: "議第57号",
+            sessionName: "令和7年第2回定例会",
+            sessionStartDate: "2025-06-12",
+            sessionEndDate: "2025-06-26",
+          },
+        ],
+        "令和8年第2回定例会",
+        "2026-06-12"
+      );
+
+      expect(result[0].billId).toBeNull();
+      expect(result[1].billId).toBeNull();
+    });
+  });
 });

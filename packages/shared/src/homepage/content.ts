@@ -92,6 +92,42 @@ export function createHomepageFields(municipality: HomepageMunicipality) {
       kind: "image",
       value: siteConfig.assets.ogpImage,
     },
+    pageHeaderImage: {
+      section: APPEARANCE_SECTION,
+      label: "各ページ見出しの共通背景画像（個別画像が未設定のページに使用）",
+      kind: "image",
+      value: HOMEPAGE_PLACEHOLDER_IMAGE,
+    },
+    billsHeaderImage: {
+      section: APPEARANCE_SECTION,
+      label: "議案ページ見出しの背景画像",
+      kind: "image",
+      value: HOMEPAGE_PLACEHOLDER_IMAGE,
+    },
+    committeesHeaderImage: {
+      section: APPEARANCE_SECTION,
+      label: "本会議・委員会（定例会・臨時会）ページ見出しの背景画像",
+      kind: "image",
+      value: HOMEPAGE_PLACEHOLDER_IMAGE,
+    },
+    politiciansHeaderImage: {
+      section: APPEARANCE_SECTION,
+      label: `${siteConfig.mayorLabel}・議員紹介ページ見出しの背景画像`,
+      kind: "image",
+      value: HOMEPAGE_PLACEHOLDER_IMAGE,
+    },
+    mayorHeaderImage: {
+      section: APPEARANCE_SECTION,
+      label: `${siteConfig.mayorLabel}紹介ページ見出しの背景画像`,
+      kind: "image",
+      value: HOMEPAGE_PLACEHOLDER_IMAGE,
+    },
+    topicsHeaderImage: {
+      section: APPEARANCE_SECTION,
+      label: "トピックスページ見出しの背景画像",
+      kind: "image",
+      value: HOMEPAGE_PLACEHOLDER_IMAGE,
+    },
     operatorName: {
       section: OPERATION_SECTION,
       label: "運営者名（フッター・利用規約・お問い合わせ先に表示）",

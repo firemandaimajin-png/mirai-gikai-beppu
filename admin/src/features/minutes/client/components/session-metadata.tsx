@@ -1,7 +1,7 @@
 "use client";
 
-import type { z } from "zod";
 import { useId, useState } from "react";
+import type { z } from "zod";
 import { Button } from "@/components/ui/button";
 import { Input } from "@/components/ui/input";
 import { Label } from "@/components/ui/label";
@@ -83,8 +83,17 @@ export function SessionMetadata({ initial }: { initial: Metadata }) {
         </div>
       ))}
       <h3 className="font-semibold">審議された議案</h3>
+      <p className="text-sm text-muted-foreground">
+        公開サイトの議案一覧（/bills）には、議事録エントリ（meeting_sessions.bills）で議案詳細（billId）に紐づいた議案のみが表示されます。公開済み議案と議案番号・議案名を揃えるか、billId
+        を紐付けてください。
+      </p>
       {bills.map(({ key, bill }) => (
         <div key={key} className="space-y-3 rounded-md border p-3">
+          <p className="text-xs text-muted-foreground">
+            {typeof bill.billId === "string" && bill.billId
+              ? `紐付け済み議案ID: ${bill.billId}`
+              : "議案詳細ID未設定（公開時に議案番号・議案名で自動マッチング）"}
+          </p>
           {(
             [
               { field: "number", label: "議案番号" },

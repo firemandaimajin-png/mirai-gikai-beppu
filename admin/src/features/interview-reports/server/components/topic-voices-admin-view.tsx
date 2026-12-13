@@ -8,6 +8,7 @@ import { TopicVoiceFeatureButton } from "../../client/components/topic-voice-fea
 import { formatRoleLabel } from "../../shared/constants";
 import {
   getTopicVoiceFeatureBlocker,
+  getTopicVoiceSourceLabel,
   getTopicVoiceStatusLabel,
   groupTopicVoicesByTopic,
   normalizeTopicVoiceRow,
@@ -29,12 +30,12 @@ export async function TopicVoicesAdminView() {
       <div className="space-y-2">
         <h1 className="text-2xl font-bold">AIインタビューの声</h1>
         <p className="text-sm text-muted-foreground">
-          トピックス記事のAIインタビューの最後に作られた「意見の要約」の一覧です。「この要約を生の声に採用」すると、記事の「
+          トピックス記事・議案カードのAIインタビューの最後に作られた「意見の要約」の一覧です。「この要約を生の声に採用」すると、記事や議案カードの「
           {siteConfig.interviewTone.talkBadgeLabel.replace(/[？?]$/, "")}
-          」ボタンの直前にある「みんなの生の声」に、市とのつながり・記事テーマとの関わり・賛否と要約が表示され、レポート全文へのリンクが付きます。
-          本人が公開に同意した回答のみ採用でき、1記事あたり最大
+          」ボタンの直前にある「みんなの生の声」に、市とのつながり・テーマとの関わり・賛否と要約が表示され、レポート全文へのリンクが付きます。
+          本人が公開に同意した回答のみ採用でき、1件あたり最大
           {TOPIC_VOICE_MAX_PER_TOPIC}
-          件です。採用後に非公開になった回答は記事に表示されませんが、採用を取り消すまで枠に数えられます。
+          件です。採用後に非公開になった回答は公開ページに表示されませんが、採用を取り消すまで枠に数えられます。
         </p>
       </div>
 
@@ -44,7 +45,12 @@ export async function TopicVoicesAdminView() {
         groups.map((group) => (
           <div key={group.billId} className="rounded-lg border p-4 space-y-4">
             <div className="flex flex-wrap items-center justify-between gap-2">
-              <h2 className="font-semibold">{group.topicTitle}</h2>
+              <div className="flex flex-wrap items-center gap-2">
+                <h2 className="font-semibold">{group.topicTitle}</h2>
+                <Badge variant="secondary">
+                  {getTopicVoiceSourceLabel(group.source)}
+                </Badge>
+              </div>
               <div className="flex items-center gap-3 text-sm text-muted-foreground">
                 <span>
                   採用 {group.featuredCount}/{TOPIC_VOICE_MAX_PER_TOPIC}

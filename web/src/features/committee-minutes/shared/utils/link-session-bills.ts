@@ -43,6 +43,29 @@ function getYear(value: string | null | undefined): number | null {
   return year ? Number(year[1]) : null;
 }
 
+function getBillYear(bill: PublishedBill): number | null {
+  return (
+    getYear(bill.bill_number) ??
+    getYear(bill.sessionName) ??
+    getYear(bill.sessionStartDate)
+  );
+}
+
+function resolveExplicitBillId(
+  explicitBillId: string | null | undefined,
+  publishedBillsById: Map<string, PublishedBill>,
+  sessionYear: number | null
+): string | null {
+  if (!explicitBillId) return null;
+  const target = publishedBillsById.get(explicitBillId);
+  if (!target) return null;
+  const billYear = getBillYear(target);
+  if (billYear !== null && sessionYear !== null && billYear !== sessionYear) {
+    return null;
+  }
+  return target.id;
+}
+
 export function linkSessionBills(
   sessionBills: SessionBill[],
   publishedBills: PublishedBill[],
@@ -54,21 +77,24 @@ export function linkSessionBills(
 ): SessionBill[] {
   const meetingYear =
     getYear(sessionName) ?? getYear(meetingTerm) ?? getYear(sessionDate);
+  const publishedBillsById = new Map(
+    publishedBills.map((bill) => [bill.id, bill])
+  );
 
   return sessionBills.map((sessionBill) => {
     const normalizedNumber = sessionBill.number
       ? normalizeBillNumber(sessionBill.number)
       : null;
     const year = getYear(sessionBill.number) ?? meetingYear;
+    const fallbackBillId = resolveExplicitBillId(
+      sessionBill.billId,
+      publishedBillsById,
+      year
+    );
     const yearCandidates =
       year === null
         ? []
-        : publishedBills.filter(
-            (bill) =>
-              (getYear(bill.bill_number) ??
-                getYear(bill.sessionName) ??
-                getYear(bill.sessionStartDate)) === year
-          );
+        : publishedBills.filter((bill) => getBillYear(bill) === year);
     if (normalizedNumber !== null) {
       const matches = yearCandidates.filter(
         (bill) =>
@@ -104,7 +130,7 @@ export function linkSessionBills(
               if (!isSpecCompatible) {
                 return {
                   ...sessionBill,
-                  billId: null,
+                  billId: fallbackBillId,
                 };
               }
             }
@@ -119,7 +145,7 @@ export function linkSessionBills(
 
       return {
         ...sessionBill,
-        billId: null,
+        billId: fallbackBillId,
       };
     }
 
@@ -145,7 +171,7 @@ export function linkSessionBills(
 
     return {
       ...sessionBill,
-      billId: nameMatches.length === 1 ? nameMatches[0].id : null,
+      billId: nameMatches.length === 1 ? nameMatches[0].id : fallbackBillId,
     };
   });
 }

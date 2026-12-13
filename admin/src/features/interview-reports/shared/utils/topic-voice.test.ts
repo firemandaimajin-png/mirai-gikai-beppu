@@ -1,6 +1,7 @@
 import { describe, expect, it } from "vitest";
 import {
   getTopicVoiceFeatureBlocker,
+  getTopicVoiceSourceLabel,
   getTopicVoiceStatusLabel,
   groupTopicVoicesByTopic,
   normalizeTopicVoiceRow,
@@ -159,5 +160,39 @@ describe("getTopicVoiceFeatureBlocker", () => {
         5
       )
     ).toBeNull();
+  });
+});
+
+describe("getTopicVoiceSourceLabel", () => {
+  it("returns 議案カード for meeting and トピックス otherwise", () => {
+    expect(getTopicVoiceSourceLabel("meeting")).toBe("議案カード");
+    expect(getTopicVoiceSourceLabel("topic")).toBe("トピックス");
+    expect(getTopicVoiceSourceLabel(null)).toBe("トピックス");
+  });
+
+  it("preserves source = meeting through normalizeTopicVoiceRow and groupTopicVoicesByTopic", () => {
+    const normalized = normalizeTopicVoiceRow({
+      id: "r-meeting",
+      interview_session_id: "s-meeting",
+      stance: "for",
+      role: "daily_life_affected",
+      role_title: null,
+      municipality_connection: "resident",
+      summary: "議案への意見",
+      is_public_by_user: true,
+      is_public_by_admin: true,
+      topic_voice_featured_at: null,
+      created_at: "2026-11-05T00:00:00Z",
+      interview_sessions: {
+        interview_configs: {
+          bill_id: "bill-meeting",
+          bills: { name: "令和8年度一般会計予算", source: "meeting" },
+        },
+      },
+    });
+    expect(normalized?.source).toBe("meeting");
+    if (!normalized) throw new Error("expected normalized row");
+    const groups = groupTopicVoicesByTopic([normalized]);
+    expect(groups[0].source).toBe("meeting");
   });
 });

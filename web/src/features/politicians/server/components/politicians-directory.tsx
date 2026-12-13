@@ -21,7 +21,7 @@ export async function PoliticiansDirectory() {
   return (
     <div className="mx-auto max-w-5xl px-5 py-10 sm:px-8">
       <header className="relative isolate overflow-hidden rounded-2xl mb-6 border border-brand-accent p-5">
-        <PhotoBackground variant="banner" tone="pink" />
+        <PhotoBackground variant="banner" tone="pink" page="politicians" />
         <p className="text-sm font-semibold text-brand">
           {siteConfig.cityName}
         </p>
