@@ -2,7 +2,7 @@
 
 import { resolveMayorPolicy } from "@mirai-gikai/shared/politicians/mayor-policy";
 import Image from "next/image";
-import { useState } from "react";
+import { useEffect, useRef, useState } from "react";
 import { Button } from "@/components/ui/button";
 import { Checkbox } from "@/components/ui/checkbox";
 import { Input } from "@/components/ui/input";
@@ -47,9 +47,10 @@ export function MayorProfileForm({
   initial,
   isCurrent = true,
   onSave,
+  onUpload,
   onRestore,
   onRefresh,
-  onUpload,
+  onCreated,
 }: {
   initial: MayorProfileRecord;
   isCurrent?: boolean;
@@ -58,13 +59,14 @@ export function MayorProfileForm({
     error?: string;
     warning?: string;
   }>;
+  onUpload?: (input: FormData) => Promise<{ url?: string; error?: string }>;
   onRestore?: (id: number) => Promise<{
     data?: { id: string };
     error?: string;
     warning?: string;
   }>;
   onRefresh?: () => void;
-  onUpload?: (input: FormData) => Promise<{ url?: string; error?: string }>;
+  onCreated?: (id: number) => void;
 }) {
   const [form, setForm] = useState(() => getMayorProfileFormValues(initial));
   const [saved, setSaved] = useState(initial);
@@ -77,6 +79,10 @@ export function MayorProfileForm({
   const [uploadingImage, setUploadingImage] = useState(false);
   const [error, setError] = useState("");
   const [message, setMessage] = useState("");
+  const errorRef = useRef<HTMLParagraphElement>(null);
+  useEffect(() => {
+    if (error) errorRef.current?.scrollIntoView?.({ block: "center" });
+  }, [error]);
   const policy = preview
     ? resolveMayorPolicy(preview)
     : { motto: null, heading: null, pillars: [] };
@@ -169,7 +175,16 @@ export function MayorProfileForm({
   async function submit(event: React.FormEvent<HTMLFormElement>) {
     event.preventDefault();
     if (!preview || !confirmed || imageFile) {
-      setError("公式資料と保存前の表示を確認してください");
+      setError(
+        "先に「保存前に表示を確認」を押し、内容を確認してから確認欄にチェックしてください"
+      );
+      return;
+    }
+    if (
+      !saved.id &&
+      (preview.start_date === null) !== (preview.term_number === null)
+    ) {
+      setError("就任日と期数は両方入力するか、両方空欄にしてください");
       return;
     }
     setSubmitting(true);
@@ -192,12 +207,16 @@ export function MayorProfileForm({
       }
       setSaved(result.data);
       setForm(getMayorProfileFormValues(result.data));
+      setImageFile(null);
       setPreview(null);
       setConfirmed(false);
+      if (!saved.id) {
+        onCreated?.(result.data.id);
+      }
       setMessage(
         saved.id
           ? `${siteConfig.mayorLabel}プロフィールを保存しました。公開サイトの更新対象になりました。`
-          : "人物を登録しました。「交代と任期履歴」で就任を登録すると一覧に掲載されます。"
+          : "人物を登録しました。公開するには「交代と任期履歴」で公式出典を確認して任期を登録してください。"
       );
       setError(result.warning ?? "");
     } catch (error) {
@@ -210,7 +229,11 @@ export function MayorProfileForm({
 
   return (
     <form onSubmit={submit} className="space-y-5">
-      {error && <p role="alert">{error}</p>}
+      {error && (
+        <p role="alert" ref={errorRef}>
+          {error}
+        </p>
+      )}
       {message && <p role="status">{message}</p>}
       {saved.id > 0 && !currentStatus && (
         <div className="flex flex-wrap items-center justify-between gap-3 rounded-lg border bg-muted/40 p-4 text-sm">
@@ -228,7 +251,10 @@ export function MayorProfileForm({
           </Button>
         </div>
       )}
-      <fieldset disabled={submitting || restoring} className="space-y-5">
+      <fieldset
+        disabled={submitting || restoring || uploadingImage}
+        className="space-y-5"
+      >
         <div className="grid gap-4 md:grid-cols-2">
           {fields.map((field) => (
             <div className="space-y-2" key={field.key}>
@@ -239,6 +265,10 @@ export function MayorProfileForm({
                 min={field.type === "number" ? 1 : undefined}
                 step={field.type === "number" ? 1 : undefined}
                 required={field.key === "name"}
+                readOnly={
+                  saved.id > 0 &&
+                  (field.key === "start_date" || field.key === "term_number")
+                }
                 value={form[field.key]}
                 onChange={(event) => changeField(field.key, event.target.value)}
               />
@@ -246,7 +276,7 @@ export function MayorProfileForm({
           ))}
         </div>
         <p className="text-sm text-muted-foreground">
-          新規の人物は就任日・期数を含めてプロフィール登録できます。ただし登録だけでは現職・歴代の一覧に掲載されません。「交代と任期履歴」で就任を確定してください。
+          新規登録時は就任日・期数も入力できます。人物は非現職で保存され、公開には「交代と任期履歴」で公式出典を確認して任期を登録する必要があります。登録済み人物の任期変更は同画面で行います。
         </p>
         <div className="space-y-2">
           <Label htmlFor="mayor-image-file">顔写真のアップロード</Label>
@@ -443,16 +473,19 @@ export function MayorProfileForm({
             公式資料と表示、保存後の公開範囲を確認しました
           </Label>
         </div>
+        <p className="text-sm text-muted-foreground">
+          保存するには「保存前に表示を確認」を押してプレビューを確認し、この確認欄にチェックしてください。未完了の状態で保存を押すと、必要な操作を表示します。
+        </p>
         <div className="flex justify-end gap-3">
           <Button type="button" variant="outline" onClick={resetForm}>
             変更を取り消す
           </Button>
-          <Button type="submit" disabled={submitting || !preview || !confirmed}>
+          <Button type="submit" disabled={submitting || uploadingImage}>
             {submitting
               ? "保存中..."
               : saved.id
                 ? "変更を保存して公開"
-                : "人物を登録（就任は別途）"}
+                : "人物を登録"}
           </Button>
         </div>
       </fieldset>

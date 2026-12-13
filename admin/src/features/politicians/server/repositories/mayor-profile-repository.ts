@@ -64,6 +64,18 @@ export async function findMayorForAdmin(id: number) {
 
 export async function saveMayorProfile(input: MayorProfileInput) {
   const supabase = createAdminClient();
+  const { start_date, term_number, ...content } = input.content;
+  if (input.id) {
+    const existing = await findMayorForAdmin(input.id);
+    if (
+      existing.start_date !== start_date ||
+      existing.term_number !== term_number
+    ) {
+      throw new Error("就任日・期数は「交代と任期履歴」で変更してください");
+    }
+  } else if ((start_date === null) !== (term_number === null)) {
+    throw new Error("就任日と期数は両方入力するか、両方空欄にしてください");
+  }
   const result = input.id
     ? await supabase
         .from("mayor_profile")
@@ -73,7 +85,7 @@ export async function saveMayorProfile(input: MayorProfileInput) {
         .maybeSingle()
     : await supabase
         .from("mayor_profile")
-        .insert({ ...input.content, is_current: false })
+        .insert({ ...content, start_date, term_number, is_current: false })
         .select(profileColumns)
         .single();
   if (result.error) {
