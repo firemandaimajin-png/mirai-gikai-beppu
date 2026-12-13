@@ -68,9 +68,9 @@ function CommitteeAssignments({
 export async function PoliticianProfile({ id }: PoliticianProfileProps) {
   const politician = await getPublishedPolitician(id);
   if (!politician) notFound();
-  const terms = (await findOfficeTerms()).filter(
-    (term) => term.politician_id === id
-  );
+  const terms = politician.is_current
+    ? []
+    : (await findOfficeTerms()).filter((term) => term.politician_id === id);
   if (!politician.is_current && terms.length === 0) notFound();
 
   const [discussions, committees, speechData, generalQuestions] =
