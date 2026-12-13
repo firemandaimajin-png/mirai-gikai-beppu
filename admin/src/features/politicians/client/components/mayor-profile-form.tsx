@@ -239,10 +239,6 @@ export function MayorProfileForm({
                 min={field.type === "number" ? 1 : undefined}
                 step={field.type === "number" ? 1 : undefined}
                 required={field.key === "name"}
-                readOnly={
-                  saved.id <= 0 &&
-                  (field.key === "start_date" || field.key === "term_number")
-                }
                 value={form[field.key]}
                 onChange={(event) => changeField(field.key, event.target.value)}
               />
@@ -250,7 +246,7 @@ export function MayorProfileForm({
           ))}
         </div>
         <p className="text-sm text-muted-foreground">
-          新規の人物はプロフィール登録だけでは現職・歴代の一覧に掲載されません。就任日・期数を登録する場合は「交代と任期履歴」で行います。
+          新規の人物は就任日・期数を含めてプロフィール登録できます。ただし登録だけでは現職・歴代の一覧に掲載されません。「交代と任期履歴」で就任を確定してください。
         </p>
         <div className="space-y-2">
           <Label htmlFor="mayor-image-file">顔写真のアップロード</Label>

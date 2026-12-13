@@ -22,6 +22,11 @@ export async function uploadMayorImage(input: FormData) {
       contentType: file.type,
       upsert: false,
     });
+    if (error?.message.toLowerCase().includes("bucket not found")) {
+      throw new Error(
+        "顔写真の保存先がありません。Supabaseに市長画像用マイグレーションを適用してください"
+      );
+    }
     if (error)
       throw new Error(`画像をアップロードできません: ${error.message}`);
     return { url: storage.getPublicUrl(path).data.publicUrl };

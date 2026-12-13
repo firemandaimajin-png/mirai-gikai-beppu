@@ -64,14 +64,6 @@ export async function findMayorForAdmin(id: number) {
 
 export async function saveMayorProfile(input: MayorProfileInput) {
   const supabase = createAdminClient();
-  if (
-    !input.id &&
-    (input.content.start_date !== null || input.content.term_number !== null)
-  ) {
-    throw new Error(
-      "新規登録後に「交代と任期履歴」で就任日・期数を登録してください"
-    );
-  }
   const result = input.id
     ? await supabase
         .from("mayor_profile")
