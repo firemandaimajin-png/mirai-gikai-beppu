@@ -267,10 +267,12 @@ export function BillFormFields({
                 onCheckedChange={field.onChange}
               />
             </FormControl>
-            <div className="space-y-1 leading-none">
+            <div className="space-y-1.5 leading-snug">
               <FormLabel>注目の議案</FormLabel>
               <FormDescription>
-                トップページなどで優先的に表示されます
+                トップページの「注目の議案」には、公開済みかつ現在アクティブな定例会（
+                <code>is_active = true</code>
+                ）に紐づく議案のみが表示されます（アクティブな定例会が未設定の場合のみ全定例会から表示）。過去の定例会（非アクティブ）の議案にチェックを入れても、トップページには表示されません。
               </FormDescription>
             </div>
           </FormItem>
