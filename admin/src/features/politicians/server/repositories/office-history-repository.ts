@@ -13,7 +13,10 @@ export async function loadOfficeHistory() {
       .select("id,name,is_current")
       .neq("name", "欠番")
       .order("name"),
-    db.from("mayor_profile").select("id,name,is_current").order("id"),
+    db
+      .from("mayor_profile")
+      .select("id,name,is_current,start_date,term_number")
+      .order("id"),
     db
       .from("office_terms")
       .select("*")
@@ -31,6 +34,8 @@ export async function loadOfficeHistory() {
       name: person.name ?? "氏名未設定",
       role: "mayor" as const,
       isCurrent: person.is_current === true,
+      startDate: person.start_date,
+      termNumber: person.term_number,
     })),
     ...politicians.data.map((person) => ({
       id: person.id,

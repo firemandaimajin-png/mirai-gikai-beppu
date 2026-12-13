@@ -59,7 +59,7 @@ function confirmPreview() {
 }
 
 describe("MayorProfileForm", () => {
-  it("registers a distinct non-current person without inventing appointment dates", async () => {
+  it("registers a non-current person with entered initial appointment dates", async () => {
     const calls: MayorProfileInput[] = [];
     const createdIds: number[] = [];
     render(
@@ -81,20 +81,26 @@ describe("MayorProfileForm", () => {
     fireEvent.change(screen.getByLabelText("氏名"), {
       target: { value: "後任の確認用人物" },
     });
+    fireEvent.change(screen.getByLabelText("就任日"), {
+      target: { value: "2026-04-17" },
+    });
+    fireEvent.change(screen.getByLabelText("期数"), {
+      target: { value: "1" },
+    });
     expect(screen.getByLabelText<HTMLInputElement>("就任日").readOnly).toBe(
-      true
+      false
     );
-    expect(screen.getByLabelText<HTMLInputElement>("期数").readOnly).toBe(true);
+    expect(screen.getByLabelText<HTMLInputElement>("期数").readOnly).toBe(
+      false
+    );
     confirmPreview();
-    fireEvent.click(
-      screen.getByRole("button", { name: "人物を登録（就任は別途）" })
-    );
+    fireEvent.click(screen.getByRole("button", { name: "人物を登録" }));
     await waitFor(() => expect(calls).toHaveLength(1));
     expect(calls[0].id).toBeUndefined();
-    expect(calls[0].content.start_date).toBeNull();
-    expect(calls[0].content.term_number).toBeNull();
+    expect(calls[0].content.start_date).toBe("2026-04-17");
+    expect(calls[0].content.term_number).toBe(1);
     expect(createdIds).toEqual([99]);
-    expect(screen.getByRole("status").textContent).toContain("就任を登録");
+    expect(screen.getByRole("status").textContent).toContain("任期を登録");
   });
   it("loads all fields and previews public pillars without saving", () => {
     render(
@@ -132,7 +138,11 @@ describe("MayorProfileForm", () => {
       screen.getByRole<HTMLButtonElement>("button", {
         name: "変更を保存して公開",
       }).disabled
-    ).toBe(true);
+    ).toBe(false);
+    fireEvent.click(screen.getByRole("button", { name: "変更を保存して公開" }));
+    expect(screen.getByRole("alert").textContent).toContain(
+      "保存前に表示を確認"
+    );
   });
 
   it("invalidates confirmation on edit and warns if the policy text no longer yields pillars", () => {
@@ -153,7 +163,7 @@ describe("MayorProfileForm", () => {
       screen.getByRole<HTMLButtonElement>("button", {
         name: "変更を保存して公開",
       }).disabled
-    ).toBe(true);
+    ).toBe(false);
     fireEvent.click(screen.getByRole("button", { name: "保存前に表示を確認" }));
     expect(screen.getByText(/一覧カードには柱を表示しません/)).toBeTruthy();
     fireEvent.click(screen.getByRole("button", { name: "変更を取り消す" }));
@@ -208,6 +218,7 @@ describe("MayorProfileForm", () => {
     fireEvent.change(screen.getByLabelText("氏名"), {
       target: { value: "未保存の編集" },
     });
+
     confirmPreview();
     fireEvent.click(screen.getByRole("button", { name: "変更を保存して公開" }));
     await waitFor(() =>
@@ -217,6 +228,43 @@ describe("MayorProfileForm", () => {
     );
     expect(screen.getByLabelText<HTMLInputElement>("氏名").value).toBe(
       "未保存の編集"
+    );
+  });
+
+  it("uploads a selected portrait and places its URL in the form", async () => {
+    const uploadedFileNames: string[] = [];
+    render(
+      <MayorProfileForm
+        initial={{
+          ...mayor,
+          id: 0,
+          start_date: null,
+          term_number: null,
+        }}
+        onSave={async () => ({})}
+        onUpload={async (input) => {
+          const file = input.get("image");
+          if (file instanceof File) uploadedFileNames.push(file.name);
+          return { url: "https://example.com/uploaded-mayor.png" };
+        }}
+      />
+    );
+    fireEvent.change(screen.getByLabelText("顔写真をアップロード"), {
+      target: {
+        files: [new File(["image"], "mayor.png", { type: "image/png" })],
+      },
+    });
+    fireEvent.click(
+      screen.getByRole("button", { name: "顔写真をアップロード" })
+    );
+    await waitFor(() => {
+      expect(screen.getByLabelText<HTMLInputElement>("顔写真URL").value).toBe(
+        "https://example.com/uploaded-mayor.png"
+      );
+    });
+    expect(uploadedFileNames).toEqual(["mayor.png"]);
+    expect(screen.getByRole("status").textContent).toContain(
+      "URL欄に設定しました"
     );
   });
 
@@ -250,7 +298,7 @@ describe("MayorProfileForm", () => {
       />
     );
 
-    expect(screen.getByText(/非現職/)).toBeTruthy();
+    expect(screen.getByText("「非現職」")).toBeTruthy();
     fireEvent.click(screen.getByRole("button", { name: "現職に戻す" }));
     await waitFor(() => expect(restored).toEqual([mayor.id]));
     expect(refreshed).toBe(1);

@@ -170,6 +170,10 @@ export function OfficeHistoryManager({
                 const selected = people.find(
                   (item) => `${item.role}:${item.id}` === event.target.value
                 );
+                setStartedOn(selected?.startDate ?? "");
+                setTermNumber(
+                  selected?.termNumber ? String(selected.termNumber) : ""
+                );
                 const selectedHasActiveTerm = selected
                   ? terms.some(
                       (item) =>
