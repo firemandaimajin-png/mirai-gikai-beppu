@@ -123,6 +123,55 @@ describe("speech highlight samples", () => {
         "mismatched",
       ]);
     });
+
+    it("treats 定例会 and 臨時会 meeting types as 本会議 and excludes unknown types", () => {
+      const result = buildPublishedSpeechHighlights([
+        {
+          ...row,
+          id: "teirei",
+          meeting_sessions: {
+            ...row.meeting_sessions,
+            meetings: {
+              ...row.meeting_sessions.meetings,
+              title: "令和8年第1回定例会",
+              meeting_type: "定例会",
+            },
+          },
+        },
+        {
+          ...row,
+          id: "rinji",
+          meeting_sessions: {
+            ...row.meeting_sessions,
+            meetings: {
+              ...row.meeting_sessions.meetings,
+              title: "令和8年第1回臨時会",
+              meeting_type: "臨時会",
+            },
+          },
+        },
+        {
+          ...row,
+          id: "unknown",
+          meeting_sessions: {
+            ...row.meeting_sessions,
+            meetings: {
+              ...row.meeting_sessions.meetings,
+              title: "別の会議",
+              meeting_type: "別の会議",
+            },
+          },
+        },
+      ]);
+
+      expect(
+        result.highlights.map((item) => [item.id, item.meetingType])
+      ).toEqual([
+        ["rinji", "本会議"],
+        ["teirei", "本会議"],
+      ]);
+      expect(result.invalidSources.map((item) => item.id)).toEqual(["unknown"]);
+    });
   });
 
   it("returns newest meetings first without mutating the input", () => {

@@ -37,6 +37,20 @@ type SpeechSourceRow = {
   } | null;
 };
 
+function normalizeMeetingType(
+  meetingType: string | null | undefined
+): "本会議" | "委員会" | null {
+  if (meetingType === "委員会") return "委員会";
+  if (
+    meetingType === "本会議" ||
+    meetingType === "定例会" ||
+    meetingType === "臨時会"
+  ) {
+    return "本会議";
+  }
+  return null;
+}
+
 export function parseSpeechPreviewSamples(
   value: string | undefined
 ): SpeechPreviewSample[] {
@@ -89,14 +103,14 @@ export function buildPublishedSpeechHighlights(rows: SpeechSourceRow[]) {
     const session = row.meeting_sessions;
     const meeting = session?.meetings;
     const quoteError = validateSpeechQuote(session?.content ?? null, row.quote);
+    const normalizedMeetingType = normalizeMeetingType(meeting?.meeting_type);
     if (
       !session ||
       session.meeting_id === null ||
       !session.date ||
       !meeting?.title ||
       meeting.id !== session.meeting_id ||
-      (meeting.meeting_type !== "本会議" &&
-        meeting.meeting_type !== "委員会") ||
+      !normalizedMeetingType ||
       quoteError
     ) {
       invalidSources.push({
@@ -112,7 +126,7 @@ export function buildPublishedSpeechHighlights(rows: SpeechSourceRow[]) {
       context: row.context,
       meetingId: session.meeting_id,
       sessionId: session.id,
-      meetingType: meeting.meeting_type,
+      meetingType: normalizedMeetingType,
       meetingTitle: meeting.title,
       meetingDate: session.date,
     });
