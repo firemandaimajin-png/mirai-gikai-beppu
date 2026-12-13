@@ -1,4 +1,5 @@
 import { describe, expect, it } from "vitest";
+import { siteConfig } from "@/config/site.config";
 import {
   addBillPickupCategories,
   addBillPickupTagCategories,
@@ -9,9 +10,9 @@ import {
   formatBillPickupNumber,
   getBillPickupHeading,
   getBillPickupKind,
+  sortBillPickupItemsByLatestReferenceDate,
   sortBillPickupItemsByUpdatedAt,
 } from "./build-bill-pickup-items";
-import { siteConfig } from "@/config/site.config";
 
 describe("buildBillPickupItems", () => {
   it("only lists bill detail pages linked from minutes", () => {
@@ -516,5 +517,49 @@ describe("sortBillPickupItemsByUpdatedAt", () => {
       item("b", "2026-10-10T00:00:00Z"),
     ]);
     expect(sorted.map((entry) => entry.billId)).toEqual(["a", "b"]);
+  });
+
+  it("sorts by latest reference meeting date regardless of updatedAt, and breaks ties by updatedAt", () => {
+    const withDates = (
+      billId: string,
+      dates: string[],
+      updatedAt: string | null
+    ) => ({
+      ...item(billId, updatedAt),
+      references: dates.map((date, index) => ({
+        meetingId: index + 1,
+        meetingTitle: "定例会",
+        meetingType: "本会議",
+        sessionId: index + 10,
+        date,
+        billNumber: null,
+        billName: billId,
+        description: null,
+      })),
+    });
+
+    const sorted = sortBillPickupItemsByLatestReferenceDate([
+      withDates(
+        "old-session-recently-edited",
+        ["2026-03-10"],
+        "2026-12-01T00:00:00Z"
+      ),
+      withDates("no-date-with-updated", [""], "2026-11-01T00:00:00Z"),
+      withDates("no-date-no-updated", [], null),
+      withDates(
+        "new-session-older-edit",
+        ["2026-06-05", "2026-09-20"],
+        "2026-09-21T00:00:00Z"
+      ),
+      withDates("same-day-newer-edit", ["2026-09-20"], "2026-10-01T00:00:00Z"),
+    ]);
+
+    expect(sorted.map((entry) => entry.billId)).toEqual([
+      "same-day-newer-edit",
+      "new-session-older-edit",
+      "old-session-recently-edited",
+      "no-date-with-updated",
+      "no-date-no-updated",
+    ]);
   });
 });

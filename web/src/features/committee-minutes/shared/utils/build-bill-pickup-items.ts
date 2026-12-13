@@ -1,5 +1,5 @@
-import { getCategoryLabel } from "@/features/bills/shared/utils/article-category";
 import { siteConfig } from "@/config/site.config";
+import { getCategoryLabel } from "@/features/bills/shared/utils/article-category";
 
 export type BillPickupMeetingInput = {
   id: number;
@@ -143,17 +143,58 @@ export function addBillPickupUpdatedAt(
   }));
 }
 
+function parseTimestamp(value: string | null | undefined): number {
+  const time = value ? Date.parse(value) : Number.NaN;
+  return Number.isNaN(time) ? Number.NEGATIVE_INFINITY : time;
+}
+
+function compareTimestampsDesc(a: number, b: number): number {
+  if (a === b) return 0;
+  return b > a ? 1 : -1;
+}
+
+function getLatestReferenceTimestamp(item: BillPickupItem): number {
+  let latest = Number.NEGATIVE_INFINITY;
+  for (const reference of item.references) {
+    const time = parseTimestamp(reference.date);
+    if (time > latest) {
+      latest = time;
+    }
+  }
+  return latest;
+}
+
+/**
+ * 関連会議日の新しい順に並べる（会議日が同じ・無い場合は更新日の新しい順、両方無いものは末尾）
+ */
+export function sortBillPickupItemsByLatestReferenceDate(
+  items: BillPickupItem[]
+): BillPickupItem[] {
+  return [...items].sort(
+    (a, b) =>
+      compareTimestampsDesc(
+        getLatestReferenceTimestamp(a),
+        getLatestReferenceTimestamp(b)
+      ) ||
+      compareTimestampsDesc(
+        parseTimestamp(a.updatedAt),
+        parseTimestamp(b.updatedAt)
+      )
+  );
+}
+
 /**
  * 更新日の新しい順に並べる（更新日が無いものは末尾、同日時は元の順を維持）
  */
 export function sortBillPickupItemsByUpdatedAt(
   items: BillPickupItem[]
 ): BillPickupItem[] {
-  const toTime = (value: string | null) => {
-    const time = value ? Date.parse(value) : Number.NaN;
-    return Number.isNaN(time) ? Number.NEGATIVE_INFINITY : time;
-  };
-  return [...items].sort((a, b) => toTime(b.updatedAt) - toTime(a.updatedAt));
+  return [...items].sort((a, b) =>
+    compareTimestampsDesc(
+      parseTimestamp(a.updatedAt),
+      parseTimestamp(b.updatedAt)
+    )
+  );
 }
 
 export function addBillPickupStatuses(
