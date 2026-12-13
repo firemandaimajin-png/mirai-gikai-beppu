@@ -45,6 +45,7 @@ export function MayorProfileForm({
   onSave,
   onRestore,
   onRefresh,
+  onCreated,
 }: {
   initial: MayorProfileRecord;
   isCurrent?: boolean;
@@ -59,6 +60,7 @@ export function MayorProfileForm({
     warning?: string;
   }>;
   onRefresh?: () => void;
+  onCreated?: (id: number) => void;
 }) {
   const [form, setForm] = useState(() => getMayorProfileFormValues(initial));
   const [saved, setSaved] = useState(initial);
@@ -153,6 +155,9 @@ export function MayorProfileForm({
       setForm(getMayorProfileFormValues(result.data));
       setPreview(null);
       setConfirmed(false);
+      if (!saved.id) {
+        onCreated?.(result.data.id);
+      }
       setMessage(
         saved.id
           ? `${siteConfig.mayorLabel}プロフィールを保存しました。公開サイトの更新対象になりました。`

@@ -21,6 +21,7 @@ export function MayorProfileFormClient({
       onSave={saveMayorProfile}
       onRestore={(id) => restoreIncumbent({ role: "mayor", id: String(id) })}
       onRefresh={() => router.refresh()}
+      onCreated={(id) => router.replace(`/mayor-profile?person=${id}`)}
     />
   );
 }

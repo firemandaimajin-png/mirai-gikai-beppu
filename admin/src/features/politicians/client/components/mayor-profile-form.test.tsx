@@ -61,6 +61,7 @@ function confirmPreview() {
 describe("MayorProfileForm", () => {
   it("registers a distinct non-current person without inventing appointment dates", async () => {
     const calls: MayorProfileInput[] = [];
+    const createdIds: number[] = [];
     render(
       <MayorProfileForm
         initial={{
@@ -74,6 +75,7 @@ describe("MayorProfileForm", () => {
           calls.push(input);
           return { data: { id: 99, ...input.content } };
         }}
+        onCreated={(id) => createdIds.push(id)}
       />
     );
     fireEvent.change(screen.getByLabelText("氏名"), {
@@ -91,6 +93,7 @@ describe("MayorProfileForm", () => {
     expect(calls[0].id).toBeUndefined();
     expect(calls[0].content.start_date).toBeNull();
     expect(calls[0].content.term_number).toBeNull();
+    expect(createdIds).toEqual([99]);
     expect(screen.getByRole("status").textContent).toContain("就任を登録");
   });
   it("loads all fields and previews public pillars without saving", () => {
