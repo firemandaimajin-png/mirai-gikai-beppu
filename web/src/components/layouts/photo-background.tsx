@@ -1,4 +1,8 @@
+"use client";
+
 import Image from "next/image";
+import { useSiteAppearance } from "@/features/site-appearance/client/components/site-appearance-provider";
+import type { SiteAppearance } from "@/features/site-appearance/shared/types";
 
 /**
  * 写真の見え方（配置・切り抜き・透明度）のプリセット
@@ -15,7 +19,55 @@ export type PhotoVariant =
   | "banner"
   | "full";
 
+export type PhotoPage =
+  | "bills"
+  | "committees"
+  | "politicians"
+  | "mayor"
+  | "topics";
+
 export const DEFAULT_PHOTO_URL = "/img/placeholder-photo.png";
+
+function getPageHeaderImageUrl(
+  page: PhotoPage | undefined,
+  appearance: SiteAppearance
+): string | undefined {
+  switch (page) {
+    case "bills":
+      return appearance.billsHeaderImageUrl;
+    case "committees":
+      return appearance.committeesHeaderImageUrl;
+    case "politicians":
+      return appearance.politiciansHeaderImageUrl;
+    case "mayor":
+      return appearance.mayorHeaderImageUrl;
+    case "topics":
+      return appearance.topicsHeaderImageUrl;
+    default:
+      return undefined;
+  }
+}
+
+function resolvePhotoUrl({
+  imageUrl,
+  page,
+  appearance,
+}: {
+  imageUrl?: string;
+  page?: PhotoPage;
+  appearance: SiteAppearance;
+}): string {
+  if (imageUrl) return imageUrl;
+  const perPageUrl = getPageHeaderImageUrl(page, appearance);
+  if (perPageUrl && perPageUrl !== DEFAULT_PHOTO_URL) return perPageUrl;
+  if (
+    appearance.pageHeaderImageUrl &&
+    appearance.pageHeaderImageUrl !== DEFAULT_PHOTO_URL
+  ) {
+    return appearance.pageHeaderImageUrl;
+  }
+  return DEFAULT_PHOTO_URL;
+}
 
 function getFrameClassName(variant: PhotoVariant, tone: "white" | "pink") {
   if (variant === "full") return "absolute inset-0";
@@ -54,11 +106,15 @@ export function PhotoBackground({
   variant = "scenery",
   tone = "white",
   imageUrl,
+  page,
 }: {
   variant?: PhotoVariant;
   tone?: "white" | "pink";
   imageUrl?: string;
+  page?: PhotoPage;
 }) {
+  const appearance = useSiteAppearance();
+  const resolvedImageUrl = resolvePhotoUrl({ imageUrl, page, appearance });
   return (
     <div
       aria-hidden="true"
@@ -70,8 +126,8 @@ export function PhotoBackground({
     >
       <div className={getFrameClassName(variant, tone)}>
         <Image
-          src={imageUrl || DEFAULT_PHOTO_URL}
-          unoptimized={imageUrl?.startsWith("https:")}
+          src={resolvedImageUrl}
+          unoptimized={resolvedImageUrl.startsWith("https:")}
           alt=""
           fill
           sizes={getSizes(variant, tone)}

@@ -11,6 +11,18 @@ export type SiteAppearance = {
   iconUrl: string;
   /** SNS共有用の画像のURL */
   ogpImageUrl: string;
+  /** 各ページ見出しの共通背景画像のURL */
+  pageHeaderImageUrl: string;
+  /** 議案ページ見出しの背景画像のURL */
+  billsHeaderImageUrl: string;
+  /** 本会議・委員会ページ見出しの背景画像のURL */
+  committeesHeaderImageUrl: string;
+  /** 首長・議員紹介ページ見出しの背景画像のURL */
+  politiciansHeaderImageUrl: string;
+  /** 首長紹介ページ見出しの背景画像のURL */
+  mayorHeaderImageUrl: string;
+  /** トピックスページ見出しの背景画像のURL */
+  topicsHeaderImageUrl: string;
   /** 運営者名 */
   operatorName: string;
   /** 運営者への連絡先URL（空ならリンクなし） */

@@ -1,5 +1,8 @@
+import { homepageDefaults } from "@mirai-gikai/shared/homepage/content";
 import { renderToStaticMarkup } from "react-dom/server";
 import { describe, expect, it } from "vitest";
+import { SiteAppearanceProvider } from "@/features/site-appearance/client/components/site-appearance-provider";
+import { toSiteAppearance } from "@/features/site-appearance/shared/to-site-appearance";
 import {
   DEFAULT_PHOTO_URL,
   PhotoBackground,
@@ -77,5 +80,38 @@ describe("PhotoBackground", () => {
     );
     expect(html).toContain("(max-width: 639px) 100vw");
     expect(html).toContain("from-brand-light to-brand-accent");
+  });
+
+  it("prefers per-page header image over common pageHeaderImage and falls back when unset", () => {
+    const appearance = toSiteAppearance({
+      ...homepageDefaults,
+      pageHeaderImage: "https://example.com/common-header.webp",
+      billsHeaderImage: "https://example.com/bills-header.webp",
+    });
+
+    const billsHtml = renderToStaticMarkup(
+      <SiteAppearanceProvider value={appearance}>
+        <PhotoBackground page="bills" />
+      </SiteAppearanceProvider>
+    );
+    expect(billsHtml).toContain('src="https://example.com/bills-header.webp"');
+    expect(billsHtml).not.toContain("https://example.com/common-header.webp");
+
+    const topicsHtml = renderToStaticMarkup(
+      <SiteAppearanceProvider value={appearance}>
+        <PhotoBackground page="topics" />
+      </SiteAppearanceProvider>
+    );
+    expect(topicsHtml).toContain(
+      'src="https://example.com/common-header.webp"'
+    );
+
+    const explicitHtml = renderToStaticMarkup(
+      <SiteAppearanceProvider value={appearance}>
+        <PhotoBackground page="bills" imageUrl="/img/override.webp" />
+      </SiteAppearanceProvider>
+    );
+    expect(explicitHtml).toContain(encodeURIComponent("/img/override.webp"));
+    expect(explicitHtml).not.toContain("https://example.com/bills-header.webp");
   });
 });

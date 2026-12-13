@@ -3,6 +3,7 @@
 import { useState } from "react";
 import { PhotoBackground } from "@/components/layouts/photo-background";
 import { Button } from "@/components/ui/button";
+import { siteConfig } from "@/config/site.config";
 import type { BillArticle } from "../../../shared/types";
 import {
   ARTICLE_CATEGORIES,
@@ -10,7 +11,6 @@ import {
   filterArticlesByCategory,
 } from "../../../shared/utils/article-category";
 import { ArticleAccordionCard } from "./article-accordion-card";
-import { siteConfig } from "@/config/site.config";
 
 interface ArticleCategoryFilterProps {
   articles: BillArticle[];
@@ -26,7 +26,7 @@ export function ArticleCategoryFilter({
   return (
     <div className="flex flex-col gap-4">
       <header className="relative isolate overflow-hidden rounded-2xl p-5">
-        <PhotoBackground variant="contain-strong" tone="pink" />
+        <PhotoBackground variant="contain-strong" tone="pink" page="topics" />
         <h2 className="text-[22px] font-bold text-mirai-text leading-[1.48]">
           トピックス📰
         </h2>
