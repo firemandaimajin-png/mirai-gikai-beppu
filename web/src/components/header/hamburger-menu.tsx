@@ -16,6 +16,7 @@ const NAV_LINKS = [
   { href: "/", label: "トップページ" },
   { href: "/general-questions", label: "一般質問" },
   { href: "/topics", label: "トピックス" },
+  { href: "/bills", label: "議案一覧" },
   { href: "/committees", label: "本会議・委員会" },
   { href: "/politicians", label: `${siteConfig.mayorLabel}・議員紹介` },
 ] as const;

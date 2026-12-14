@@ -91,6 +91,33 @@ describe("linkSessionBills", () => {
       ).toBe("detail-57");
     });
 
+    it("links a unique exact name and number when published bill has no council session", () => {
+      expect(
+        linkSessionBills(
+          [
+            {
+              number: "議第21号",
+              name: "別府市乳児等通園支援事業の設備及び運営に関する基準を定める条例の一部改正について",
+              description: null,
+              result: "可決",
+            },
+          ],
+          [
+            {
+              id: "bill-21",
+              name: "別府市乳児等通園支援事業の設備及び運営に関する基準を定める条例の一部改正について",
+              bill_number: "議第21号",
+              sessionName: null,
+              sessionStartDate: null,
+              sessionEndDate: null,
+            },
+          ],
+          "令和8年第1回定例会",
+          "2026-03-10"
+        )[0].billId
+      ).toBe("bill-21");
+    });
+
     it("rejects a different year even when both name and number match", () => {
       expect(
         linkSessionBills(
