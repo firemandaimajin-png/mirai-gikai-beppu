@@ -14,6 +14,6 @@ export const getPublishedPoliticians = unstable_cache(
 
 export const getRecordedPoliticians = unstable_cache(
   findRecordedPoliticians,
-  ["recorded-politicians"],
+  ["recorded-politicians-v3"],
   { revalidate: 3600, tags: [CACHE_TAGS.POLITICIANS] }
 );

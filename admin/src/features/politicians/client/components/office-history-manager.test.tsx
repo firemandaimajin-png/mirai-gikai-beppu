@@ -198,4 +198,34 @@ describe("OfficeHistoryManager", () => {
       Array.from(actionSelect.options).map((option) => option.value)
     ).toEqual(["begin"]);
   });
+
+  it("prefills a new mayor's saved initial appointment date and term", () => {
+    render(
+      <OfficeHistoryManager
+        people={[
+          {
+            id: "2",
+            role: "mayor",
+            name: "新市長の確認用人物",
+            isCurrent: false,
+            startDate: "2026-04-17",
+            termNumber: 1,
+          },
+        ]}
+        terms={[]}
+        onSave={async () => ({})}
+        onRefresh={() => {}}
+      />
+    );
+    fireEvent.change(screen.getByLabelText("対象の人物"), {
+      target: { value: "mayor:2" },
+    });
+    expect(
+      screen.getByLabelText<HTMLInputElement>("新しい任期の就任日").value
+    ).toBe("2026-04-17");
+    expect(
+      screen.getByLabelText<HTMLInputElement>("通算の期数（再就任を含む）")
+        .value
+    ).toBe("1");
+  });
 });

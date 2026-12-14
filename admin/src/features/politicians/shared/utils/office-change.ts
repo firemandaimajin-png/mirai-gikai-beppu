@@ -106,4 +106,6 @@ export type OfficePerson = {
   role: "mayor" | "councillor";
   name: string;
   isCurrent: boolean;
+  startDate?: string | null;
+  termNumber?: number | null;
 };

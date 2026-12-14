@@ -2,6 +2,7 @@ import { describe, expect, it } from "vitest";
 import { siteConfig } from "@/config/site.config";
 import {
   addBillPickupCategories,
+  addBillPickupInterviewConfigs,
   addBillPickupTagCategories,
   addBillPickupTitles,
   addBillPickupUpdatedAt,
@@ -560,6 +561,41 @@ describe("sortBillPickupItemsByUpdatedAt", () => {
       "old-session-recently-edited",
       "no-date-with-updated",
       "no-date-no-updated",
+    ]);
+  });
+});
+
+describe("addBillPickupInterviewConfigs", () => {
+  it("marks items with a public interview config", () => {
+    const baseItem = {
+      title: null,
+      description: null,
+      kind: "法案" as const,
+      updatedAt: null,
+      status: null,
+      categories: [],
+      relatedTopicArticleIds: [],
+      relatedTopicTitles: [],
+      references: [],
+    };
+    const result = addBillPickupInterviewConfigs(
+      [
+        { ...baseItem, billId: "bill-with-interview" },
+        { ...baseItem, billId: "bill-without-interview" },
+      ],
+      new Set(["bill-with-interview"])
+    );
+    expect(result).toEqual([
+      {
+        ...baseItem,
+        billId: "bill-with-interview",
+        hasInterviewConfig: true,
+      },
+      {
+        ...baseItem,
+        billId: "bill-without-interview",
+        hasInterviewConfig: false,
+      },
     ]);
   });
 });

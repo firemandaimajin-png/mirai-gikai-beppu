@@ -59,8 +59,9 @@ function confirmPreview() {
 }
 
 describe("MayorProfileForm", () => {
-  it("registers a distinct non-current person with appointment details", async () => {
+  it("registers a non-current person with entered initial appointment dates", async () => {
     const calls: MayorProfileInput[] = [];
+    const createdIds: number[] = [];
     render(
       <MayorProfileForm
         initial={{
@@ -74,15 +75,18 @@ describe("MayorProfileForm", () => {
           calls.push(input);
           return { data: { id: 99, ...input.content } };
         }}
+        onCreated={(id) => createdIds.push(id)}
       />
     );
     fireEvent.change(screen.getByLabelText("氏名"), {
       target: { value: "後任の確認用人物" },
     });
     fireEvent.change(screen.getByLabelText("就任日"), {
-      target: { value: "2025-04-17" },
+      target: { value: "2026-04-17" },
     });
-    fireEvent.change(screen.getByLabelText("期数"), { target: { value: "1" } });
+    fireEvent.change(screen.getByLabelText("期数"), {
+      target: { value: "1" },
+    });
     expect(screen.getByLabelText<HTMLInputElement>("就任日").readOnly).toBe(
       false
     );
@@ -90,14 +94,13 @@ describe("MayorProfileForm", () => {
       false
     );
     confirmPreview();
-    fireEvent.click(
-      screen.getByRole("button", { name: "人物を登録（就任は別途）" })
-    );
+    fireEvent.click(screen.getByRole("button", { name: "人物を登録" }));
     await waitFor(() => expect(calls).toHaveLength(1));
     expect(calls[0].id).toBeUndefined();
-    expect(calls[0].content.start_date).toBe("2025-04-17");
+    expect(calls[0].content.start_date).toBe("2026-04-17");
     expect(calls[0].content.term_number).toBe(1);
-    expect(screen.getByRole("status").textContent).toContain("就任を登録");
+    expect(createdIds).toEqual([99]);
+    expect(screen.getByRole("status").textContent).toContain("任期を登録");
   });
   it("loads all fields and previews public pillars without saving", () => {
     render(
@@ -135,7 +138,11 @@ describe("MayorProfileForm", () => {
       screen.getByRole<HTMLButtonElement>("button", {
         name: "変更を保存して公開",
       }).disabled
-    ).toBe(true);
+    ).toBe(false);
+    fireEvent.click(screen.getByRole("button", { name: "変更を保存して公開" }));
+    expect(screen.getByRole("alert").textContent).toContain(
+      "保存前に表示を確認"
+    );
   });
 
   it("invalidates confirmation on edit and warns if the policy text no longer yields pillars", () => {
@@ -156,7 +163,7 @@ describe("MayorProfileForm", () => {
       screen.getByRole<HTMLButtonElement>("button", {
         name: "変更を保存して公開",
       }).disabled
-    ).toBe(true);
+    ).toBe(false);
     fireEvent.click(screen.getByRole("button", { name: "保存前に表示を確認" }));
     expect(screen.getByText(/一覧カードには柱を表示しません/)).toBeTruthy();
     fireEvent.click(screen.getByRole("button", { name: "変更を取り消す" }));
@@ -165,7 +172,7 @@ describe("MayorProfileForm", () => {
     ).toBe(mayor.bio);
   });
 
-  it("saves edited appointment fields under the original ID and retains saved data after reset", async () => {
+  it("keeps appointment fields read-only for existing profiles", async () => {
     const calls: MayorProfileInput[] = [];
     render(
       <MayorProfileForm
@@ -179,20 +186,20 @@ describe("MayorProfileForm", () => {
         }}
       />
     );
+    expect(screen.getByLabelText<HTMLInputElement>("就任日").readOnly).toBe(
+      true
+    );
+    expect(screen.getByLabelText<HTMLInputElement>("期数").readOnly).toBe(true);
     fireEvent.change(screen.getByLabelText("氏名"), {
       target: { value: "変更後の確認用市長" },
     });
-    fireEvent.change(screen.getByLabelText("就任日"), {
-      target: { value: "2024-04-01" },
-    });
-    fireEvent.change(screen.getByLabelText("期数"), { target: { value: "2" } });
     confirmPreview();
     fireEvent.click(screen.getByRole("button", { name: "変更を保存して公開" }));
     await waitFor(() => expect(calls).toHaveLength(1));
     expect(calls[0].id).toBe(mayor.id);
     expect(calls[0].content.name).toBe("変更後の確認用市長");
-    expect(calls[0].content.start_date).toBe("2024-04-01");
-    expect(calls[0].content.term_number).toBe(2);
+    expect(calls[0].content.start_date).toBe(mayor.start_date);
+    expect(calls[0].content.term_number).toBe(mayor.term_number);
     expect(calls[0].content).not.toHaveProperty("is_current");
     expect(screen.getByRole("status").textContent).toContain("保存しました");
     expect(screen.getByRole("alert").textContent).toContain("キャッシュ更新");
@@ -264,6 +271,7 @@ describe("MayorProfileForm", () => {
     fireEvent.change(screen.getByLabelText("氏名"), {
       target: { value: "未保存の編集" },
     });
+
     confirmPreview();
     fireEvent.click(screen.getByRole("button", { name: "変更を保存して公開" }));
     await waitFor(() =>
@@ -306,7 +314,7 @@ describe("MayorProfileForm", () => {
       />
     );
 
-    expect(screen.getByText(/非現職/)).toBeTruthy();
+    expect(screen.getByText("「非現職」")).toBeTruthy();
     fireEvent.click(screen.getByRole("button", { name: "現職に戻す" }));
     await waitFor(() => expect(restored).toEqual([mayor.id]));
     expect(refreshed).toBe(1);

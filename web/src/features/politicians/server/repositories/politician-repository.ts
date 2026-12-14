@@ -43,7 +43,7 @@ export async function findPublishedPoliticians(): Promise<PoliticianRow[]> {
 export async function findRecordedPoliticians(): Promise<PoliticianRow[]> {
   const { data, error } = await createAdminClient()
     .from("politicians")
-    .select("*,office_terms!inner(id)")
+    .select("*")
     .neq("name", "欠番")
     .order("name_kana");
   if (error)

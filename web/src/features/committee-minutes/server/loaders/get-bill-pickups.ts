@@ -4,10 +4,12 @@ import {
   findBillContentTitlesByIds,
   findBillStatusByIds,
   findBillUpdatedAtByIds,
+  findPublicInterviewBillIds,
   findTagsByBillIds,
 } from "@/features/bills/server/repositories/bill-repository";
 import {
   addBillPickupCategories,
+  addBillPickupInterviewConfigs,
   addBillPickupStatuses,
   addBillPickupTagCategories,
   addBillPickupTitles,
@@ -25,12 +27,20 @@ export async function getBillPickups() {
     ...committeeMeetings,
   ]);
   const billIds = items.map((item) => item.billId);
-  const [articles, dates, statuses, tagsByBillId, titles] = await Promise.all([
+  const [
+    articles,
+    dates,
+    statuses,
+    tagsByBillId,
+    titles,
+    publicInterviewBillIds,
+  ] = await Promise.all([
     getPublishedArticles(),
     findBillUpdatedAtByIds(billIds),
     findBillStatusByIds(billIds),
     findTagsByBillIds(billIds),
     findBillContentTitlesByIds(billIds),
+    findPublicInterviewBillIds(billIds),
   ]);
   const tagLabelsByBillId = new Map<string, string[]>();
   for (const [billId, tags] of tagsByBillId) {
@@ -40,18 +50,21 @@ export async function getBillPickups() {
     );
   }
   return sortBillPickupItemsByLatestReferenceDate(
-    addBillPickupStatuses(
-      addBillPickupUpdatedAt(
-        addBillPickupTitles(
-          addBillPickupTagCategories(
-            addBillPickupCategories(items, articles),
-            tagLabelsByBillId
+    addBillPickupInterviewConfigs(
+      addBillPickupStatuses(
+        addBillPickupUpdatedAt(
+          addBillPickupTitles(
+            addBillPickupTagCategories(
+              addBillPickupCategories(items, articles),
+              tagLabelsByBillId
+            ),
+            titles
           ),
-          titles
+          dates
         ),
-        dates
+        statuses
       ),
-      statuses
+      publicInterviewBillIds
     )
   );
 }

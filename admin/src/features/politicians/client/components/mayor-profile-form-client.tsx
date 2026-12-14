@@ -20,9 +20,10 @@ export function MayorProfileFormClient({
       initial={initial}
       isCurrent={isCurrent}
       onSave={saveMayorProfile}
+      onUpload={uploadMayorImage}
       onRestore={(id) => restoreIncumbent({ role: "mayor", id: String(id) })}
       onRefresh={() => router.refresh()}
-      onUpload={uploadMayorImage}
+      onCreated={(id) => router.replace(`/mayor-profile?person=${id}`)}
     />
   );
 }
