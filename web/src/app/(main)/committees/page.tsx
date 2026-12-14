@@ -16,7 +16,6 @@ export default async function CommitteesPage() {
       <CommitteesView
         plenaryMeetings={plenaryMeetings}
         allCommitteeMeetings={allCommitteeMeetings}
-        billPickupCount={0}
       />
     </Container>
   );

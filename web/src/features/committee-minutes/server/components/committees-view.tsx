@@ -1,5 +1,5 @@
 import "server-only";
-import { ChevronRight, Landmark } from "lucide-react";
+import { ChevronRight, FileText, Landmark } from "lucide-react";
 import Link from "next/link";
 import { PhotoBackground } from "@/components/layouts/photo-background";
 import { siteConfig } from "@/config/site.config";
@@ -10,7 +10,6 @@ import type { MeetingArchive } from "../repositories/meeting-repository";
 type Props = {
   plenaryMeetings: MeetingArchive[];
   allCommitteeMeetings: MeetingArchive[];
-  billPickupCount?: number;
 };
 
 export function CommitteesView({
@@ -68,6 +67,26 @@ export function CommitteesView({
         </p>
       )}
       <div className="grid gap-3 sm:grid-cols-2 lg:grid-cols-3">
+        <Link href="/bills">
+          <div className="flex h-full items-center justify-between gap-2 rounded-2xl border border-mirai-border bg-white p-6 transition-all duration-200 hover:border-primary/50 hover:shadow-md">
+            <div>
+              <div className="mb-2 text-xs text-mirai-text-muted">
+                <span className="rounded-full bg-mirai-gradient-end px-2 py-0.5 text-xs font-medium text-primary-accent">
+                  議案
+                </span>
+              </div>
+              <div className="text-lg font-bold text-mirai-text">
+                <FileText aria-hidden="true" className="mr-2 inline size-5" />
+                議案の解説
+              </div>
+              <div className="mt-1 text-xs text-mirai-text-muted">
+                議案の内容や暮らしへの影響を見る
+              </div>
+            </div>
+            <ChevronRight className="size-5 shrink-0 text-primary-accent" />
+          </div>
+        </Link>
+
         {/* 本会議への入り口 */}
         {plenaryMeetings.length > 0 && (
           <Link href={`/committees/plenary`}>
