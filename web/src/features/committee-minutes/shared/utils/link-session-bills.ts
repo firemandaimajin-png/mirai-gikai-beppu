@@ -70,11 +70,22 @@ export function linkSessionBills(
                 getYear(bill.sessionStartDate)) === year
           );
     if (normalizedNumber !== null) {
-      const matches = yearCandidates.filter(
+      let matches = yearCandidates.filter(
         (bill) =>
           bill.bill_number !== null &&
           normalizeBillNumber(bill.bill_number) === normalizedNumber
       );
+      if (matches.length === 0 && year !== null) {
+        matches = publishedBills.filter(
+          (bill) =>
+            bill.bill_number !== null &&
+            normalizeBillNumber(bill.bill_number) === normalizedNumber &&
+            normalize(bill.name) === normalize(sessionBill.name) &&
+            getYear(bill.bill_number) === null &&
+            getYear(bill.sessionName) === null &&
+            getYear(bill.sessionStartDate) === null
+        );
+      }
 
       if (matches.length === 1) {
         const candidate = matches[0];
