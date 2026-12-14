@@ -1,10 +1,12 @@
 "use client";
 
-import { ArrowLeft, CalendarDays, Link2 } from "lucide-react";
+import { ArrowLeft, CalendarDays, Link2, MessageCircle } from "lucide-react";
 import Link from "next/link";
 import { useState } from "react";
 import { PhotoBackground } from "@/components/layouts/photo-background";
 import { Button } from "@/components/ui/button";
+import { siteConfig } from "@/config/site.config";
+import { getInterviewLPLink } from "@/features/interview-config/shared/utils/interview-links";
 import { NewPostBadge } from "@/features/new-posts/client/components/new-post-provider";
 import type { BillPickupItem } from "../../shared/utils/build-bill-pickup-items";
 import {
@@ -296,6 +298,25 @@ export function BillPickupsView({
                           </Link>
                         )
                       )}
+                      {siteConfig.features.aiInterview &&
+                        item.hasInterviewConfig &&
+                        !(detailMode && detailTitle) && (
+                          <div className="mt-4">
+                            <Button
+                              asChild
+                              size="sm"
+                              className="gap-1.5 bg-mirai-gradient font-bold text-mirai-text hover:opacity-90"
+                            >
+                              <Link href={getInterviewLPLink(item.billId)}>
+                                <MessageCircle
+                                  aria-hidden="true"
+                                  className="size-4"
+                                />
+                                AIインタビューへ進む
+                              </Link>
+                            </Button>
+                          </div>
+                        )}
                       {item.updatedAt && (
                         <p className="mt-3 text-xs text-mirai-text-muted">
                           更新日：{formatUpdatedDate(item.updatedAt)}
