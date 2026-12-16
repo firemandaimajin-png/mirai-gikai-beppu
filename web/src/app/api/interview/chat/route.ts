@@ -3,47 +3,51 @@ import { handleInterviewChatRequest } from "@/features/interview-session/server/
 import { registerNodeTelemetry } from "@/lib/telemetry/register";
 
 export async function POST(req: Request) {
-  // Vercel node環境でinstrumentationが自動で起動しない問題対応
-  // 明示的にtelemetryを初期化
-  await registerNodeTelemetry();
-
-  const body = await req.json();
-  const {
-    messages,
-    billId,
-    currentStage,
-    isRetry,
-  }: {
-    messages: Array<{ role: string; content: string }>;
-    billId: string;
-    currentStage: "chat" | "summary" | "summary_complete";
-    isRetry?: boolean;
-  } = body;
-
-  const {
-    data: { user },
-    error: getUserError,
-  } = await getChatSupabaseUser();
-
-  if (getUserError || !user) {
-    return new Response(
-      JSON.stringify({
-        error: "Anonymous session required",
-      }),
-      { status: 401, headers: { "Content-Type": "application/json" } }
-    );
-  }
-
-  if (!billId) {
-    return new Response(
-      JSON.stringify({
-        error: "billId is required",
-      }),
-      { status: 400, headers: { "Content-Type": "application/json" } }
-    );
-  }
-
   try {
+    // Vercel node環境でinstrumentationが自動で起動しない問題対応
+    // 明示的にtelemetryを初期化
+    await registerNodeTelemetry();
+
+    let body: {
+      messages?: Array<{ role: string; content: string }>;
+      billId?: string;
+      currentStage?: "chat" | "summary" | "summary_complete";
+      isRetry?: boolean;
+    };
+    try {
+      body = await req.json();
+    } catch {
+      return new Response(JSON.stringify({ error: "Invalid JSON body" }), {
+        status: 400,
+        headers: { "Content-Type": "application/json" },
+      });
+    }
+
+    const { messages = [], billId, currentStage = "chat", isRetry } = body;
+
+    const {
+      data: { user },
+      error: getUserError,
+    } = await getChatSupabaseUser();
+
+    if (getUserError || !user) {
+      return new Response(
+        JSON.stringify({
+          error: "Anonymous session required",
+        }),
+        { status: 401, headers: { "Content-Type": "application/json" } }
+      );
+    }
+
+    if (!billId) {
+      return new Response(
+        JSON.stringify({
+          error: "billId is required",
+        }),
+        { status: 400, headers: { "Content-Type": "application/json" } }
+      );
+    }
+
     return await handleInterviewChatRequest({
       messages,
       billId,

@@ -8,14 +8,14 @@ import {
   interviewChatResponseSchema,
 } from "@/features/interview-session/shared/schemas";
 import {
+  getInterviewWrapUpState,
+  INTERVIEW_SUMMARY_REQUEST_MESSAGE,
+} from "../utils/interview-wrap-up";
+import {
   buildMessagesForApi,
   type ConversationMessage,
   convertPartialReport,
 } from "../utils/message-utils";
-import {
-  getInterviewWrapUpState,
-  INTERVIEW_SUMMARY_REQUEST_MESSAGE,
-} from "../utils/interview-wrap-up";
 import { useInterviewRetry } from "./use-interview-retry";
 import { type InitialMessage, useParsedMessages } from "./use-parsed-messages";
 import { useQuickReplies } from "./use-quick-replies";
@@ -234,7 +234,7 @@ export function useInterviewChat({
     stage,
     messages,
     isLoading: isChatLoading,
-    error: error || retry.displayError,
+    error: retry.displayError || error,
     object,
     streamingReportData,
     currentQuickReplies,
