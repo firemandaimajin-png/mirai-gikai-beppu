@@ -50,11 +50,17 @@ export function HomepageForm({
   const [confirmed, setConfirmed] = useState(false);
   const [busy, setBusy] = useState(false);
   const [uploadingKey, setUploadingKey] = useState<HomepageField | null>(null);
+  const [fieldErrors, setFieldErrors] = useState<
+    Partial<Record<HomepageField, string>>
+  >({});
   const [error, setError] = useState("");
   const [message, setMessage] = useState("");
   const hasFiles = Object.keys(files).length > 0;
   const errorRef = useRef<HTMLParagraphElement>(null);
   const previewRef = useRef<HTMLElement>(null);
+  const fileInputRefs = useRef<
+    Partial<Record<HomepageField, HTMLInputElement | null>>
+  >({});
 
   // 確認ボタンはフォームの下端にあるため、結果（エラー/プレビュー）が見える位置まで移動する
   useEffect(() => {
@@ -69,6 +75,17 @@ export function HomepageForm({
     setConfirmed(false);
     setMessage("");
     setError("");
+    setFieldErrors({});
+  }
+
+  function clearFileSelection(key: HomepageField) {
+    setFiles((current) => {
+      const next = { ...current };
+      delete next[key];
+      return next;
+    });
+    const inputEl = fileInputRefs.current[key];
+    if (inputEl) inputEl.value = "";
   }
 
   function change(key: HomepageField, value: string) {
@@ -87,21 +104,24 @@ export function HomepageForm({
       input.set("image", file);
       const result = await onUpload(input);
       if (!result.url) {
-        setError(result.error ?? "アップロード結果を確認できませんでした");
+        const uploadError =
+          result.error ?? "アップロード結果を確認できませんでした";
+        setError(uploadError);
+        setFieldErrors((current) => ({ ...current, [key]: uploadError }));
         return;
       }
       change(key, result.url);
-      setFiles((current) => {
-        const next = { ...current };
-        delete next[key];
-        return next;
-      });
+      clearFileSelection(key);
       setMessage(
         "画像をアップロードしました。トップページにはまだ反映されません。プレビュー後に保存してください。"
       );
     } catch (error) {
       console.error("Homepage image upload failed:", error);
       setError("画像をアップロードできませんでした");
+      setFieldErrors((current) => ({
+        ...current,
+        [key]: "画像をアップロードできませんでした",
+      }));
     } finally {
       setUploadingKey(null);
       setBusy(false);
@@ -282,21 +302,29 @@ export function HomepageForm({
                           </div>
                         )}
                         <Input
+                          ref={(element) => {
+                            fileInputRefs.current[key] = element;
+                          }}
                           aria-label={`${field.label}のファイル`}
                           type="file"
                           accept={imageFileAccept}
                           onChange={(event) => {
                             const file = event.target.files?.[0];
-                            event.target.value = "";
                             if (!file) return;
                             invalidatePreview();
                             if (
                               file.size > imageFileLimit ||
                               !imageFileAccept.split(",").includes(file.type)
                             ) {
-                              setError(
-                                "5MB以下のPNG・JPEG・GIF・WebPを選んでください"
-                              );
+                              event.target.value = "";
+                              clearFileSelection(key);
+                              const validationError =
+                                "5MB以下のPNG・JPEG・GIF・WebPを選んでください";
+                              setError(validationError);
+                              setFieldErrors((current) => ({
+                                ...current,
+                                [key]: validationError,
+                              }));
                               return;
                             }
                             setFiles((current) => ({
@@ -305,6 +333,11 @@ export function HomepageForm({
                             }));
                           }}
                         />
+                        {fieldErrors[key] && (
+                          <p className="text-sm text-destructive">
+                            {fieldErrors[key]}
+                          </p>
+                        )}
                         <div className="flex flex-wrap items-center gap-2">
                           <Button
                             type="button"
@@ -325,11 +358,7 @@ export function HomepageForm({
                                 type="button"
                                 variant="outline"
                                 onClick={() => {
-                                  setFiles((current) => {
-                                    const next = { ...current };
-                                    delete next[key];
-                                    return next;
-                                  });
+                                  clearFileSelection(key);
                                   invalidatePreview();
                                 }}
                               >
