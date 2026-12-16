@@ -1,12 +1,13 @@
 import "server-only";
 
-import { Output, generateText, type LanguageModel } from "ai";
 import {
   buildGreetingInstruction,
   type InterviewToneConfig,
 } from "@mirai-gikai/shared/config/interview-tone";
+import { generateText, type LanguageModel, Output } from "ai";
 import { siteConfig } from "@/config/site.config";
 import { getBillByIdAdmin } from "@/features/bills/server/loaders/get-bill-by-id-admin";
+import { resolveChatModel } from "@/features/chat/server/utils/resolve-chat-model";
 import { getInterviewConfigAdmin } from "@/features/interview-config/server/loaders/get-interview-config-admin";
 import { getInterviewQuestions } from "@/features/interview-config/server/loaders/get-interview-questions";
 import { DEFAULT_INTERVIEW_CHAT_MODEL } from "@/lib/ai/models";
@@ -69,8 +70,10 @@ export async function generateInitialQuestion({
     const enhancedSystemPrompt = `${systemPrompt}\n\n## 重要: これはインタビューの開始です。ユーザーからのメッセージはありません。事前定義質問の最初の質問から始めてください。${buildGreetingInstruction(tone, billTitle)}全体を200文字以内に収めてください。最初の質問にクイックリプライが設定されている場合は、必ず quick_replies フィールドに含めてください。${firstQuestionId ? `最初の質問は ID: ${firstQuestionId} であり、レスポンスの question_id にこの値を含めてください。` : ""}`;
 
     // メッセージ履歴なしで最初の質問を生成（構造化出力）
-    const model =
-      deps?.model ?? interviewConfig.chat_model ?? DEFAULT_INTERVIEW_CHAT_MODEL;
+    const { model } = resolveChatModel(
+      deps?.model,
+      interviewConfig.chat_model ?? DEFAULT_INTERVIEW_CHAT_MODEL
+    );
     const result = await generateText({
       model,
       prompt: enhancedSystemPrompt,

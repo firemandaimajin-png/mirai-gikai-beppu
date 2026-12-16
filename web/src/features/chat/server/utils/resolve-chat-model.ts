@@ -11,7 +11,10 @@ import { AI_MODELS } from "@/lib/ai/models";
  * 3. OpenAI API (OPENAI_API_KEY がある場合)
  * 4. デフォルト (AI_MODELS.gpt4o)
  */
-export function resolveChatModel(customModel?: LanguageModel): {
+export function resolveChatModel(
+  customModel?: LanguageModel,
+  targetModelId: string = AI_MODELS.gpt4o
+): {
   model: LanguageModel | string;
   modelName: string;
 } {
@@ -32,13 +35,20 @@ export function resolveChatModel(customModel?: LanguageModel): {
   // Vercel AI Gateway が利用可能な場合
   if (process.env.AI_GATEWAY_API_KEY) {
     return {
-      model: AI_MODELS.gpt4o,
-      modelName: AI_MODELS.gpt4o,
+      model: targetModelId,
+      modelName: targetModelId,
     };
   }
 
   // 通常の OpenAI API キーが設定されている場合
   if (process.env.OPENAI_API_KEY) {
+    if (targetModelId.startsWith("openai/")) {
+      const openAiModelId = targetModelId.slice("openai/".length);
+      return {
+        model: openai(openAiModelId),
+        modelName: targetModelId,
+      };
+    }
     return {
       model: openai("gpt-4o"),
       modelName: "openai/gpt-4o",
@@ -50,7 +60,7 @@ export function resolveChatModel(customModel?: LanguageModel): {
     "[Chat AI Model] Neither AI_GATEWAY_API_KEY nor OPENAI_API_KEY is detected in environment variables."
   );
   return {
-    model: AI_MODELS.gpt4o,
-    modelName: AI_MODELS.gpt4o,
+    model: targetModelId,
+    modelName: targetModelId,
   };
 }
