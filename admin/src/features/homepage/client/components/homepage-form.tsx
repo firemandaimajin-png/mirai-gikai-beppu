@@ -7,6 +7,7 @@ import {
   type HomepageRecord,
   homepageFields,
   homepageKeys,
+  isHomepageUrl,
   parseHomepageContent,
 } from "@mirai-gikai/shared/homepage/content";
 import { resolveCouncilActivityStatus } from "@mirai-gikai/shared/homepage/session-status";
@@ -48,6 +49,7 @@ export function HomepageForm({
   const [preview, setPreview] = useState<HomepageContent | null>(null);
   const [confirmed, setConfirmed] = useState(false);
   const [busy, setBusy] = useState(false);
+  const [uploadingKey, setUploadingKey] = useState<HomepageField | null>(null);
   const [error, setError] = useState("");
   const [message, setMessage] = useState("");
   const hasFiles = Object.keys(files).length > 0;
@@ -78,6 +80,7 @@ export function HomepageForm({
     const file = files[key];
     if (!file) return;
     setBusy(true);
+    setUploadingKey(key);
     invalidatePreview();
     try {
       const input = new FormData();
@@ -100,6 +103,7 @@ export function HomepageForm({
       console.error("Homepage image upload failed:", error);
       setError("画像をアップロードできませんでした");
     } finally {
+      setUploadingKey(null);
       setBusy(false);
     }
   }
@@ -149,6 +153,7 @@ export function HomepageForm({
       console.error("Homepage save failed:", error);
       setError("トップページを保存できませんでした");
     } finally {
+      setUploadingKey(null);
       setBusy(false);
     }
   }
@@ -260,7 +265,22 @@ export function HomepageForm({
                       />
                     )}
                     {field.kind === "image" && (
-                      <div className="space-y-2">
+                      <div className="space-y-2 rounded-md border bg-muted/20 p-3">
+                        {form[key] && isHomepageUrl(form[key]) && (
+                          <div className="space-y-1">
+                            <p className="text-xs text-muted-foreground">
+                              現在の画像
+                            </p>
+                            <Image
+                              src={resolvePreviewUrl(form[key], webUrl)}
+                              alt={`${field.label}の現在の画像`}
+                              width={320}
+                              height={120}
+                              unoptimized
+                              className="max-h-28 w-auto max-w-full rounded border bg-background object-contain"
+                            />
+                          </div>
+                        )}
                         <Input
                           aria-label={`${field.label}のファイル`}
                           type="file"
@@ -285,32 +305,44 @@ export function HomepageForm({
                             }));
                           }}
                         />
-                        {files[key] && (
-                          <div className="flex flex-wrap items-center gap-2">
-                            <span>{files[key]?.name}</span>
-                            <Button
-                              type="button"
-                              variant="outline"
-                              onClick={() => upload(key)}
-                            >
-                              {field.label}をアップロード
-                            </Button>
-                            <Button
-                              type="button"
-                              variant="outline"
-                              onClick={() => {
-                                setFiles((current) => {
-                                  const next = { ...current };
-                                  delete next[key];
-                                  return next;
-                                });
-                                invalidatePreview();
-                              }}
-                            >
-                              選択を取り消す
-                            </Button>
-                          </div>
-                        )}
+                        <div className="flex flex-wrap items-center gap-2">
+                          <Button
+                            type="button"
+                            variant="outline"
+                            disabled={!files[key] || busy}
+                            onClick={() => upload(key)}
+                          >
+                            {uploadingKey === key
+                              ? "アップロード中..."
+                              : `${field.label}をアップロード`}
+                          </Button>
+                          {files[key] ? (
+                            <>
+                              <span className="text-sm">
+                                {files[key]?.name}
+                              </span>
+                              <Button
+                                type="button"
+                                variant="outline"
+                                onClick={() => {
+                                  setFiles((current) => {
+                                    const next = { ...current };
+                                    delete next[key];
+                                    return next;
+                                  });
+                                  invalidatePreview();
+                                }}
+                              >
+                                選択を取り消す
+                              </Button>
+                            </>
+                          ) : (
+                            <span className="text-xs text-muted-foreground">
+                              画像ファイルを選択してからアップロードを押してください（PNG・JPEG・GIF・WebP
+                              / 5MB以下）
+                            </span>
+                          )}
+                        </div>
                       </div>
                     )}
                   </div>
