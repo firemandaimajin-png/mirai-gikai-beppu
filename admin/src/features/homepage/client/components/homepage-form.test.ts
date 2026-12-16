@@ -135,6 +135,18 @@ describe("homepage editor", () => {
     expect(screen.getByRole("alert").textContent).toContain("https");
     expect(screen.queryByRole("checkbox", { name: /確認しました/ })).toBeNull();
   });
+  it("shows the upload button before file selection and enables it after selecting a file", () => {
+    setup();
+    const uploadButton = screen.getByRole("button", {
+      name: "メイン背景画像をアップロード",
+    });
+    expect(uploadButton.hasAttribute("disabled")).toBe(true);
+    const file = new File(["fake"], "photo.png", { type: "image/png" });
+    fireEvent.change(screen.getByLabelText("メイン背景画像のファイル"), {
+      target: { files: [file] },
+    });
+    expect(uploadButton.hasAttribute("disabled")).toBe(false);
+  });
   it("uploads only on explicit request and does not publish on upload", async () => {
     const { saves, uploads } = setup();
     const file = new File(["fake"], "photo.png", { type: "image/png" });
