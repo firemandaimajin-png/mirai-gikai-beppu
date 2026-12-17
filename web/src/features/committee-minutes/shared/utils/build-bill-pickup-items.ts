@@ -41,6 +41,7 @@ export type BillPickupItem = {
   relatedTopicArticleIds: string[];
   relatedTopicTitles: string[];
   references: BillPickupReference[];
+  hasInterviewConfig?: boolean;
 };
 
 export type BillPickupKind = "予算" | "陳情" | "法案";

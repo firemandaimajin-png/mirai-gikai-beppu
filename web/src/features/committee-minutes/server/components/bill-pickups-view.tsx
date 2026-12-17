@@ -1,10 +1,16 @@
 "use client";
 
-import { ArrowLeft, CalendarDays, Link2 } from "lucide-react";
+import {
+  ArrowLeft,
+  CalendarDays,
+  Link2,
+  MessageSquareText,
+} from "lucide-react";
 import Link from "next/link";
 import { useState } from "react";
 import { PhotoBackground } from "@/components/layouts/photo-background";
 import { Button } from "@/components/ui/button";
+import { siteConfig } from "@/config/site.config";
 import { NewPostBadge } from "@/features/new-posts/client/components/new-post-provider";
 import type { BillPickupItem } from "../../shared/utils/build-bill-pickup-items";
 import {
@@ -304,6 +310,24 @@ export function BillPickupsView({
                       <p className="mt-3 text-xs text-mirai-text-muted">
                         関連する議事録 {item.references.length}件
                       </p>
+                      {siteConfig.features.aiInterview &&
+                        item.hasInterviewConfig && (
+                          <div className="mt-4">
+                            <Button
+                              asChild
+                              size="sm"
+                              className="gap-1.5 bg-brand text-xs font-bold text-white hover:bg-brand/90"
+                            >
+                              <Link href={`/bills/${item.billId}/interview`}>
+                                <MessageSquareText
+                                  aria-hidden="true"
+                                  className="size-4"
+                                />
+                                {siteConfig.interviewTone.talkButtonLabel}
+                              </Link>
+                            </Button>
+                          </div>
+                        )}
                     </div>
 
                     <ul className="space-y-2 border-t border-mirai-border px-6 py-4">

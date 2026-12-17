@@ -3,6 +3,7 @@ import type { DifficultyLevelEnum } from "@/features/bill-difficulty/shared/type
 import { CACHE_TAGS } from "@/lib/cache-tags";
 import type { BillWithContent } from "../../shared/types";
 import {
+  findPublicInterviewBillIds,
   findPublishedBillsByDietSession,
   findTagsByBillIds,
 } from "../repositories/bill-repository";
@@ -32,7 +33,10 @@ const _getCachedSessionBills = unstable_cache(
     }
 
     const billIds = data.map((item) => item.id);
-    const tagsByBillId = await findTagsByBillIds(billIds);
+    const [tagsByBillId, publicInterviewBillIds] = await Promise.all([
+      findTagsByBillIds(billIds),
+      findPublicInterviewBillIds(billIds),
+    ]);
 
     return data.map((item) => {
       const { bill_contents, ...bill } = item;
@@ -42,12 +46,13 @@ const _getCachedSessionBills = unstable_cache(
           ? bill_contents[0]
           : undefined,
         tags: tagsByBillId.get(item.id) ?? [],
+        has_interview_config: publicInterviewBillIds.has(item.id),
       };
     });
   },
   ["session-bills"],
   {
     revalidate: 600,
-    tags: [CACHE_TAGS.BILLS],
+    tags: [CACHE_TAGS.BILLS, CACHE_TAGS.INTERVIEW_CONFIGS],
   }
 );
