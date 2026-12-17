@@ -36,3 +36,15 @@ export function joinMarkdownSections(sections: MarkdownSection[]): string {
     })
     .join("");
 }
+
+/**
+ * 本文末尾に新しい Markdown 見出し（## ...）を追加する。
+ */
+export function appendMarkdownSection(
+  markdown: string,
+  headingTitle = "新しい見出し"
+): string {
+  const trimmed = markdown.trimEnd();
+  const section = `## ${headingTitle}\n`;
+  return trimmed ? `${trimmed}\n\n${section}` : section;
+}
