@@ -1,10 +1,17 @@
 import { Container } from "@/components/layouts/container";
 import { siteConfig } from "@/config/site.config";
 import type { DifficultyLevelEnum } from "@/features/bill-difficulty/shared/types";
+import { getBillVoteSnapshot } from "@/features/committee-minutes/server/loaders/get-bill-vote";
+import { BillVoteSection } from "@/features/committee-minutes/shared/components/bill-vote-section";
 import { InterviewLandingSection } from "@/features/interview-config/client/components/interview-landing-section";
 import { getInterviewConfig } from "@/features/interview-config/server/loaders/get-interview-config";
 import { BillInterviewOpinionsSection } from "@/features/interview-report/server/components/bill-interview-opinions-section";
 import { getPublicReportsByBillId } from "@/features/interview-report/server/loaders/get-public-reports-by-bill-id";
+import {
+  getPublishedPoliticians,
+  getRecordedPoliticians,
+} from "@/features/politicians/server/loaders/get-published-politicians";
+import { groupPoliticiansByFaction } from "@/features/politicians/shared/utils/group-politicians-by-faction";
 import { BillDetailClient } from "../../../client/components/bill-detail/bill-detail-client";
 import { BillDisclaimer } from "../../../client/components/bill-detail/bill-disclaimer";
 import { BillStatusProgress } from "../../../client/components/bill-detail/bill-status-progress";
@@ -30,13 +37,17 @@ export async function BillDetailLayout({
     (bill.status === "preparing" ||
       (bill.faction_stances && bill.faction_stances.length > 0));
 
-  const [interviewConfig, publicReportsResult, discussions] = await Promise.all(
-    [
+  const [interviewConfig, publicReportsResult, discussions, voteSnapshot] =
+    await Promise.all([
       getInterviewConfig(bill.id),
       getPublicReportsByBillId(bill.id),
       getBillDiscussions(bill.id),
-    ]
-  );
+      getBillVoteSnapshot(bill.id),
+    ]);
+
+  const [recordedPoliticians, publishedPoliticians] = voteSnapshot
+    ? await Promise.all([getRecordedPoliticians(), getPublishedPoliticians()])
+    : [[], []];
 
   return (
     <div className="container mx-auto pb-8 max-w-4xl">
@@ -62,6 +73,7 @@ export async function BillDetailLayout({
               <BillStatusProgress
                 status={bill.status}
                 statusNote={bill.status_note}
+                decisionDate={voteSnapshot?.decisionDate}
               />
             </div>
           )}
@@ -99,6 +111,30 @@ export async function BillDetailLayout({
               billId={bill.id}
               reports={publicReportsResult.reports}
               totalCount={publicReportsResult.totalCount}
+            />
+          </div>
+        )}
+        {voteSnapshot && (
+          <div className="my-8">
+            <BillVoteSection
+              snapshot={voteSnapshot}
+              profiles={
+                new Map([
+                  ...recordedPoliticians.map(
+                    (politician) => [politician.id, politician.name] as const
+                  ),
+                  ...publishedPoliticians.map(
+                    (politician) => [politician.id, politician.name] as const
+                  ),
+                ])
+              }
+              currentFactions={
+                new Set(
+                  groupPoliticiansByFaction(publishedPoliticians).map(
+                    (group) => group.displayName
+                  )
+                )
+              }
             />
           </div>
         )}
