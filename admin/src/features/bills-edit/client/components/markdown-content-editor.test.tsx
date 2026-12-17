@@ -9,23 +9,34 @@ afterEach(cleanup);
 
 function ControlledEditor({ initialValue }: { initialValue: string }) {
   const [value, setValue] = useState(initialValue);
-  return <MarkdownContentEditor value={value} onChange={setValue} />;
+  return (
+    <div>
+      <MarkdownContentEditor value={value} onChange={setValue} />
+      <pre data-testid="raw-markdown">{value}</pre>
+    </div>
+  );
 }
 
 describe("MarkdownContentEditor", () => {
-  it("shows the full Markdown editor directly when no headings exist yet", () => {
+  it("shows standard bill sections even when empty and builds proper markdown headings", () => {
     render(<ControlledEditor initialValue="" />);
 
-    expect(
-      screen.queryByRole("button", { name: "本文全体・見出しを編集" })
-    ).toBeNull();
-    expect(screen.getByLabelText("詳細本文（Markdown）")).toBeTruthy();
+    expect(screen.getByLabelText("取り組みの詳細")).toBeTruthy();
+    expect(screen.getByLabelText("背景・理由")).toBeTruthy();
+    expect(screen.getByLabelText("重要ポイント")).toBeTruthy();
+    expect(screen.getByLabelText("主な影響を受ける人・対象者")).toBeTruthy();
+    expect(screen.getByLabelText("審議結果・出典")).toBeTruthy();
 
-    fireEvent.click(screen.getByRole("button", { name: "見出しを追加" }));
-    expect(
-      (screen.getByLabelText("詳細本文（Markdown）") as HTMLTextAreaElement)
-        .value
-    ).toBe("## 新しい見出し\n");
+    fireEvent.change(screen.getByLabelText("取り組みの詳細"), {
+      target: { value: "新しい救急車を導入します。" },
+    });
+    fireEvent.change(screen.getByLabelText("背景・理由"), {
+      target: { value: "老朽化対策です。" },
+    });
+
+    expect(screen.getByTestId("raw-markdown").textContent).toBe(
+      "## 取り組みの詳細\n新しい救急車を導入します。\n\n## 背景・理由\n老朽化対策です。"
+    );
   });
 
   it("toggles between section mode and full source mode and supports adding a heading", () => {

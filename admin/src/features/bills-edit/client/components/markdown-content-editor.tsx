@@ -7,8 +7,8 @@ import { Label } from "@/components/ui/label";
 import { Textarea } from "@/components/ui/textarea";
 import {
   appendMarkdownSection,
-  joinMarkdownSections,
-  splitMarkdownSections,
+  buildEditableMarkdownSections,
+  joinEditableMarkdownSections,
 } from "../../shared/utils/markdown-sections";
 
 export function MarkdownContentEditor({
@@ -21,9 +21,7 @@ export function MarkdownContentEditor({
   const [sourceMode, setSourceMode] = useState(false);
   const id = useId();
   const sourceTextareaRef = useRef<HTMLTextAreaElement>(null);
-  const sections = splitMarkdownSections(value);
-  const hasSections = sections.length > 1;
-  const showSourceEditor = sourceMode || !hasSections;
+  const sections = buildEditableMarkdownSections(value);
 
   function focusSourceTextarea() {
     requestAnimationFrame(() => {
@@ -48,16 +46,14 @@ export function MarkdownContentEditor({
   return (
     <div className="space-y-4">
       <div className="flex flex-wrap items-center gap-2">
-        {hasSections && (
-          <Button
-            type="button"
-            variant="outline"
-            size="sm"
-            onClick={handleToggleMode}
-          >
-            {sourceMode ? "項目ごとの編集に戻る" : "本文全体・見出しを編集"}
-          </Button>
-        )}
+        <Button
+          type="button"
+          variant="outline"
+          size="sm"
+          onClick={handleToggleMode}
+        >
+          {sourceMode ? "項目ごとの編集に戻る" : "本文全体・見出しを編集"}
+        </Button>
         <Button
           type="button"
           variant="outline"
@@ -68,13 +64,7 @@ export function MarkdownContentEditor({
           見出しを追加
         </Button>
       </div>
-      {!hasSections && (
-        <p className="text-xs text-muted-foreground">
-          見出し（##
-          〜）が未設定のため、下の欄で本文全体と見出しをそのまま編集できます。
-        </p>
-      )}
-      {showSourceEditor ? (
+      {sourceMode ? (
         <div className="space-y-2">
           <Label htmlFor={id}>詳細本文（Markdown）</Label>
           <Textarea
@@ -86,29 +76,34 @@ export function MarkdownContentEditor({
           />
         </div>
       ) : (
-        sections.map((section, index) => (
-          <div key={section.key} className="space-y-2">
-            <Label htmlFor={`${id}-${index}`}>
-              {section.heading.replace(/^##\s+/, "").trim() || "冒頭の説明"}
-            </Label>
-            <Textarea
-              id={`${id}-${index}`}
-              rows={6}
-              value={section.body}
-              onChange={(event) =>
-                onChange(
-                  joinMarkdownSections(
-                    sections.map((entry, entryIndex) =>
-                      entryIndex === index
-                        ? { ...entry, body: event.target.value }
-                        : entry
+        <>
+          <p className="text-xs text-muted-foreground">
+            各項目に入力すると公開ページで自動的に見出し・カードとして整えて表示されます（空欄の項目は表示されません）。
+          </p>
+          {sections.map((section, index) => (
+            <div key={section.key} className="space-y-2">
+              <Label htmlFor={`${id}-${index}`}>
+                {section.heading.replace(/^##\s+/, "").trim() || "冒頭の説明"}
+              </Label>
+              <Textarea
+                id={`${id}-${index}`}
+                rows={6}
+                value={section.body}
+                onChange={(event) =>
+                  onChange(
+                    joinEditableMarkdownSections(
+                      sections.map((entry, entryIndex) =>
+                        entryIndex === index
+                          ? { ...entry, body: event.target.value }
+                          : entry
+                      )
                     )
                   )
-                )
-              }
-            />
-          </div>
-        ))
+                }
+              />
+            </div>
+          ))}
+        </>
       )}
     </div>
   );
