@@ -1,6 +1,8 @@
 import { describe, expect, it } from "vitest";
 import {
   appendMarkdownSection,
+  buildEditableMarkdownSections,
+  joinEditableMarkdownSections,
   joinMarkdownSections,
   splitMarkdownSections,
 } from "./markdown-sections";
@@ -41,6 +43,22 @@ describe("Markdown section editing", () => {
     expect(appendMarkdownSection("")).toBe("## 新しい見出し\n");
     expect(appendMarkdownSection("## 詳細\n本文")).toBe(
       "## 詳細\n本文\n\n## 新しい見出し\n"
+    );
+  });
+  it("builds standard bill sections for empty markdown and omits empty sections on join", () => {
+    const sections = buildEditableMarkdownSections("");
+    expect(sections.map((s) => s.heading.trim())).toEqual([
+      "## 取り組みの詳細",
+      "## 背景・理由",
+      "## 重要ポイント",
+      "## 主な影響を受ける人・対象者",
+      "## 審議結果・出典",
+    ]);
+
+    sections[0].body = "救急車を買い替えます。";
+    sections[1].body = "老朽化のためです。";
+    expect(joinEditableMarkdownSections(sections)).toBe(
+      "## 取り組みの詳細\n救急車を買い替えます。\n\n## 背景・理由\n老朽化のためです。"
     );
   });
 });
