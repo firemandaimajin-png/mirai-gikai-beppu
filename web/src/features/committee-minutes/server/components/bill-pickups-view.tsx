@@ -11,6 +11,7 @@ import { useState } from "react";
 import { PhotoBackground } from "@/components/layouts/photo-background";
 import { Button } from "@/components/ui/button";
 import { siteConfig } from "@/config/site.config";
+import { TopicVoicesSection } from "@/features/bills/client/components/articles/topic-voices-section";
 import { NewPostBadge } from "@/features/new-posts/client/components/new-post-provider";
 import type { BillPickupItem } from "../../shared/utils/build-bill-pickup-items";
 import {
@@ -310,6 +311,14 @@ export function BillPickupsView({
                       <p className="mt-3 text-xs text-mirai-text-muted">
                         関連する議事録 {item.references.length}件
                       </p>
+                      {item.topicVoices && item.topicVoices.length > 0 && (
+                        <div className="-mx-4 sm:-mx-6">
+                          <TopicVoicesSection
+                            articleId={item.billId}
+                            voices={item.topicVoices}
+                          />
+                        </div>
+                      )}
                       {siteConfig.features.aiInterview &&
                         item.hasInterviewConfig && (
                           <div className="mt-4">
