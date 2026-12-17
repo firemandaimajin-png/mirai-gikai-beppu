@@ -58,22 +58,25 @@ describe("BillCard optional content", () => {
   });
 
   it("shows talkButtonLabel when has_interview_config is true and talkButtonNoInterviewLabel when false", () => {
+    const interviewBill = createMockBill({ has_interview_config: true });
     render(
       createElement(BillCard, {
-        bill: createMockBill({ has_interview_config: true }),
+        bill: interviewBill,
       })
     );
-    expect(
-      screen.getByRole("link", {
-        name: siteConfig.interviewTone.talkButtonLabel,
-      })
-    ).toBeTruthy();
+    const interviewLink = screen.getByRole("link", {
+      name: siteConfig.interviewTone.talkButtonLabel,
+    });
+    expect(interviewLink.getAttribute("href")).toBe(
+      `/bills/${interviewBill.id}/interview`
+    );
 
     cleanup();
 
+    const regularBill = createMockBill({ has_interview_config: false });
     render(
       createElement(BillCard, {
-        bill: createMockBill({ has_interview_config: false }),
+        bill: regularBill,
         onOpenAiModal: () => {},
       })
     );
