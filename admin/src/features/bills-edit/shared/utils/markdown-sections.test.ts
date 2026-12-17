@@ -1,5 +1,6 @@
 import { describe, expect, it } from "vitest";
 import {
+  appendMarkdownSection,
   joinMarkdownSections,
   splitMarkdownSections,
 } from "./markdown-sections";
@@ -34,6 +35,12 @@ describe("Markdown section editing", () => {
     sections[1].body = "新本文";
     expect(joinMarkdownSections(sections)).toBe(
       "## 詳細\n新本文\n\n## 理由\n理由"
+    );
+  });
+  it("appends a new markdown heading section cleanly", () => {
+    expect(appendMarkdownSection("")).toBe("## 新しい見出し\n");
+    expect(appendMarkdownSection("## 詳細\n本文")).toBe(
+      "## 詳細\n本文\n\n## 新しい見出し\n"
     );
   });
 });
