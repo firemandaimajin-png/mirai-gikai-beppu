@@ -1,4 +1,5 @@
 import { siteConfig } from "@/config/site.config";
+import type { TopicVoice } from "@/features/bills/shared/types";
 import { getCategoryLabel } from "@/features/bills/shared/utils/article-category";
 
 export type BillPickupMeetingInput = {
@@ -42,6 +43,7 @@ export type BillPickupItem = {
   relatedTopicTitles: string[];
   references: BillPickupReference[];
   hasInterviewConfig?: boolean;
+  topicVoices?: TopicVoice[];
 };
 
 export type BillPickupKind = "予算" | "陳情" | "法案";

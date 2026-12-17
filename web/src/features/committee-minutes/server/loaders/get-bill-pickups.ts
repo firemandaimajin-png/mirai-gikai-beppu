@@ -1,5 +1,9 @@
 import "server-only";
-import { getPublishedArticles } from "@/features/bills/server/loaders/get-articles";
+import { createAdminClient } from "@mirai-gikai/supabase";
+import {
+  fetchFeaturedTopicVoices,
+  getPublishedArticles,
+} from "@/features/bills/server/loaders/get-articles";
 import {
   findBillContentTitlesByIds,
   findBillStatusByIds,
@@ -33,6 +37,7 @@ export async function getBillPickups() {
     tagsByBillId,
     titles,
     publicInterviewBillIds,
+    topicVoicesByBillId,
   ] = await Promise.all([
     getPublishedArticles(),
     findBillUpdatedAtByIds(billIds),
@@ -40,6 +45,7 @@ export async function getBillPickups() {
     findTagsByBillIds(billIds),
     findBillContentTitlesByIds(billIds),
     findPublicInterviewBillIds(billIds),
+    fetchFeaturedTopicVoices(createAdminClient()),
   ]);
   const tagLabelsByBillId = new Map<string, string[]>();
   for (const [billId, tags] of tagsByBillId) {
@@ -65,5 +71,6 @@ export async function getBillPickups() {
   ).map((item) => ({
     ...item,
     hasInterviewConfig: publicInterviewBillIds.has(item.billId),
+    topicVoices: topicVoicesByBillId.get(item.billId) ?? [],
   }));
 }
