@@ -96,6 +96,40 @@ export async function findBillStatusByIds(
 }
 
 /**
+ * 議案一覧（bill_pickups）補完用: 公開済み議案（トピックス受け皿除く）を取得
+ */
+export async function findPublishedStandaloneBills() {
+  const supabase = createAdminClient();
+  const { data, error } = await supabase
+    .from("bills")
+    .select(
+      `
+      id,
+      name,
+      bill_number,
+      status,
+      updated_at,
+      bill_contents (
+        title,
+        summary,
+        difficulty_level
+      )
+    `
+    )
+    .eq("publish_status", "published")
+    .neq("source", "topic");
+
+  if (error) {
+    console.error(
+      `Failed to fetch published standalone bills: ${error.message}`
+    );
+    return [];
+  }
+
+  return data ?? [];
+}
+
+/**
  * 管理者用: ステータス問わず議案を1件取得
  */
 export async function findBillById(id: string) {

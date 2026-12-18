@@ -200,6 +200,20 @@ export function BillPickupsView({
             <ul className="flex flex-col gap-4">
               {filteredItems.map((item) => {
                 const firstReference = item.references[0];
+                const billNumber =
+                  firstReference?.billNumber ?? item.billNumber ?? null;
+                const referenceDate = firstReference?.date ?? "";
+                const officialBillName =
+                  firstReference?.billName ??
+                  item.officialName ??
+                  item.title ??
+                  "";
+                const heading = getBillPickupHeading(
+                  officialBillName,
+                  item.description,
+                  item.relatedTopicTitles,
+                  item.title
+                );
                 return (
                   <li
                     key={item.billId}
@@ -227,36 +241,18 @@ export function BillPickupsView({
                             {getStatusLabel(item.status)}
                           </span>
                         )}
-                        {formatBillPickupNumber(
-                          firstReference.billNumber,
-                          firstReference.date
-                        ) && (
+                        {formatBillPickupNumber(billNumber, referenceDate) && (
                           <p className="text-sm text-mirai-text-muted">
-                            {formatBillPickupNumber(
-                              firstReference.billNumber,
-                              firstReference.date
-                            )}
+                            {formatBillPickupNumber(billNumber, referenceDate)}
                           </p>
                         )}
                       </div>
                       <h2 className="mt-2 text-xl font-bold leading-snug text-mirai-text group-hover:text-primary-accent">
-                        {detailMode && detailTitle
-                          ? detailTitle
-                          : getBillPickupHeading(
-                              firstReference.billName,
-                              item.description,
-                              item.relatedTopicTitles,
-                              item.title
-                            )}
+                        {detailMode && detailTitle ? detailTitle : heading}
                       </h2>
-                      {getBillPickupHeading(
-                        firstReference.billName,
-                        item.description,
-                        item.relatedTopicTitles,
-                        item.title
-                      ) !== firstReference.billName && (
+                      {officialBillName && heading !== officialBillName && (
                         <p className="mt-1 text-xs text-mirai-text-muted">
-                          正式名称：{firstReference.billName}
+                          正式名称：{officialBillName}
                         </p>
                       )}
                       {item.categories.length > 0 && (
@@ -308,9 +304,11 @@ export function BillPickupsView({
                           更新日：{formatUpdatedDate(item.updatedAt)}
                         </p>
                       )}
-                      <p className="mt-3 text-xs text-mirai-text-muted">
-                        関連する議事録 {item.references.length}件
-                      </p>
+                      {item.references.length > 0 && (
+                        <p className="mt-3 text-xs text-mirai-text-muted">
+                          関連する議事録 {item.references.length}件
+                        </p>
+                      )}
                       {item.topicVoices && item.topicVoices.length > 0 && (
                         <div className="-mx-4 sm:-mx-6">
                           <TopicVoicesSection
@@ -339,34 +337,36 @@ export function BillPickupsView({
                         )}
                     </div>
 
-                    <ul className="space-y-2 border-t border-mirai-border px-6 py-4">
-                      {item.references.map((reference) => (
-                        <li
-                          key={`${reference.meetingId}-${reference.sessionId}-${reference.billNumber}-${reference.billName}`}
-                        >
-                          <Link
-                            href={getSessionHref(
-                              reference.meetingType,
-                              reference.meetingId,
-                              reference.sessionId
-                            )}
-                            className="inline-flex flex-wrap items-center gap-1.5 text-sm text-primary-accent hover:underline"
+                    {item.references.length > 0 && (
+                      <ul className="space-y-2 border-t border-mirai-border px-6 py-4">
+                        {item.references.map((reference) => (
+                          <li
+                            key={`${reference.meetingId}-${reference.sessionId}-${reference.billNumber}-${reference.billName}`}
                           >
-                            <CalendarDays
-                              aria-hidden="true"
-                              className="size-4"
-                            />
-                            <span>{reference.meetingTitle}</span>
-                            {reference.date && (
-                              <span>（{formatDate(reference.date)}）</span>
-                            )}
-                            {reference.billNumber && (
-                              <span>{reference.billNumber}</span>
-                            )}
-                          </Link>
-                        </li>
-                      ))}
-                    </ul>
+                            <Link
+                              href={getSessionHref(
+                                reference.meetingType,
+                                reference.meetingId,
+                                reference.sessionId
+                              )}
+                              className="inline-flex flex-wrap items-center gap-1.5 text-sm text-primary-accent hover:underline"
+                            >
+                              <CalendarDays
+                                aria-hidden="true"
+                                className="size-4"
+                              />
+                              <span>{reference.meetingTitle}</span>
+                              {reference.date && (
+                                <span>（{formatDate(reference.date)}）</span>
+                              )}
+                              {reference.billNumber && (
+                                <span>{reference.billNumber}</span>
+                              )}
+                            </Link>
+                          </li>
+                        ))}
+                      </ul>
+                    )}
                   </li>
                 );
               })}

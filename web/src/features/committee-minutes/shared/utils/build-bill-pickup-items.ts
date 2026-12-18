@@ -34,6 +34,8 @@ export type BillPickupReference = {
 export type BillPickupItem = {
   billId: string;
   title: string | null;
+  officialName?: string | null;
+  billNumber?: string | null;
   description: string | null;
   kind: BillPickupKind;
   updatedAt: string | null;
@@ -124,6 +126,49 @@ export function buildBillPickupItems(
   }
 
   return Array.from(items.values());
+}
+
+export type StandalonePublishedBillInput = {
+  id: string;
+  name: string;
+  billNumber: string | null;
+  status: string | null;
+  updatedAt: string | null;
+  title: string | null;
+  summary: string | null;
+};
+
+/**
+ * 議事録にまだ紐づいていない公開済み議案を BillPickupItem として補完する。
+ * 既に items に含まれる billId は重複追加しない。
+ */
+export function mergePublishedStandaloneBills(
+  items: BillPickupItem[],
+  standaloneBills: readonly StandalonePublishedBillInput[]
+): BillPickupItem[] {
+  const existingIds = new Set(items.map((item) => item.billId));
+  const additions: BillPickupItem[] = [];
+
+  for (const bill of standaloneBills) {
+    if (existingIds.has(bill.id)) continue;
+    existingIds.add(bill.id);
+    additions.push({
+      billId: bill.id,
+      title: bill.title?.trim() || null,
+      officialName: bill.name,
+      billNumber: bill.billNumber?.trim() || null,
+      description: bill.summary?.trim() || null,
+      kind: getBillPickupKind(bill.billNumber, bill.name),
+      updatedAt: bill.updatedAt,
+      status: bill.status,
+      categories: [],
+      relatedTopicArticleIds: [],
+      relatedTopicTitles: [],
+      references: [],
+    });
+  }
+
+  return [...items, ...additions];
 }
 
 export function addBillPickupTitles(
