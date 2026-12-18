@@ -189,7 +189,9 @@ export type Database = {
           detailed_summary: string | null
           id: number
           meeting_id: number | null
+          pdf_url: string | null
           session_title: string | null
+          show_full_text: boolean
           summary: string | null
         }
         Insert: {
@@ -202,7 +204,9 @@ export type Database = {
           detailed_summary?: string | null
           id?: number
           meeting_id?: number | null
+          pdf_url?: string | null
           session_title?: string | null
+          show_full_text?: boolean
           summary?: string | null
         }
         Update: {
@@ -215,7 +219,9 @@ export type Database = {
           detailed_summary?: string | null
           id?: number
           meeting_id?: number | null
+          pdf_url?: string | null
           session_title?: string | null
+          show_full_text?: boolean
           summary?: string | null
         }
         Relationships: [

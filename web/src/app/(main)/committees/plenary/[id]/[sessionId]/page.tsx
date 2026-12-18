@@ -3,7 +3,7 @@ import Link from "next/link";
 import { Container } from "@/components/layouts/container";
 import { DifficultySelector } from "@/features/bill-difficulty/client/components/difficulty-selector";
 import { getDifficultyLevel } from "@/features/bill-difficulty/server/loaders/get-difficulty-level";
-import { MinutesContent } from "@/features/committee-minutes/server/components/minutes-content";
+import { MinutesDetailSection } from "@/features/committee-minutes/server/components/minutes-detail-section";
 import {
   AttendeesSection,
   BillsSection,
@@ -13,7 +13,6 @@ import { MinutesPageNavigation } from "@/features/committee-minutes/shared/compo
 import { formatJapaneseDate } from "@/features/committee-minutes/shared/utils/format-japanese-date";
 import { NewPostBadge } from "@/features/new-posts/client/components/new-post-provider";
 import { getSiteAppearance } from "@/features/site-appearance/server/loaders/get-site-appearance";
-import { siteConfig } from "@/config/site.config";
 
 export const metadata = {
   title: `本会議詳細`,
@@ -125,29 +124,10 @@ export default async function PlenarySessionDetailPage({
           />
         )}
 
-        {session.content && (
-          <section className="bg-white rounded-lg p-6 border border-mirai-border">
-            <h2 className="text-lg font-bold text-mirai-text mb-3">
-              📝 詳細議事録
-            </h2>
-            <MinutesContent content={session.content} />
-
-            {/* 出典情報・検索システムへのリンク */}
-            <div className="mt-6 pt-4 border-t border-mirai-border text-xs text-mirai-text-muted flex flex-col sm:flex-row sm:items-center sm:justify-between gap-2">
-              <span>出典：{siteConfig.councilName}会議録</span>
-              {councilBaseUrl && (
-                <a
-                  href={councilBaseUrl}
-                  target="_blank"
-                  rel="noopener noreferrer"
-                  className="text-primary-accent hover:underline inline-flex items-center gap-1 font-medium"
-                >
-                  {siteConfig.councilName}公式サイトより ↗
-                </a>
-              )}
-            </div>
-          </section>
-        )}
+        <MinutesDetailSection
+          session={session}
+          councilBaseUrl={councilBaseUrl}
+        />
       </div>
       <MinutesPageNavigation
         backHref="/committees/plenary"
