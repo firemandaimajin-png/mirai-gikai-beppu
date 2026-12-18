@@ -3,6 +3,7 @@ import {
   belongsToMayor,
   formatOfficeTerm,
   type OfficeTerm,
+  resolveMayorOfficeTerms,
 } from "./office-history";
 
 const old: OfficeTerm = {
@@ -64,5 +65,22 @@ describe("mayor office attribution", () => {
     expect(formatOfficeTerm({ ...old, started_on: null })).toContain(
       "就任日未確認"
     );
+  });
+
+  it("falls back to current mayor profile start_date when office_terms has no mayor row", () => {
+    const resolved = resolveMayorOfficeTerms(
+      { id: 5, start_date: "2023-04-23", term_number: 3 },
+      [],
+      false
+    );
+    expect(belongsToMayor("2026-06-12", 5, resolved)).toBe(true);
+    expect(belongsToMayor("2023-04-22", 5, resolved)).toBe(false);
+    expect(
+      resolveMayorOfficeTerms(
+        { id: 5, start_date: "2023-04-23", term_number: 3 },
+        [],
+        true
+      )
+    ).toEqual([]);
   });
 });
