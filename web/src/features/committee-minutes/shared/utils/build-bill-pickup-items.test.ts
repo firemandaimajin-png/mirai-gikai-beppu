@@ -10,6 +10,7 @@ import {
   formatBillPickupNumber,
   getBillPickupHeading,
   getBillPickupKind,
+  mergePublishedStandaloneBills,
   sortBillPickupItemsByLatestReferenceDate,
   sortBillPickupItemsByUpdatedAt,
 } from "./build-bill-pickup-items";
@@ -561,5 +562,67 @@ describe("sortBillPickupItemsByUpdatedAt", () => {
       "no-date-with-updated",
       "no-date-no-updated",
     ]);
+  });
+});
+
+describe("mergePublishedStandaloneBills", () => {
+  it("appends published bills not yet linked to minutes without duplicating existing ones", () => {
+    const existing = buildBillPickupItems([
+      {
+        id: 1,
+        title: "本会議",
+        meetingType: "本会議",
+        sessions: [
+          {
+            id: 10,
+            date: "2026-06-12",
+            bills: [
+              {
+                number: "議第40号",
+                name: "救急車買い替え",
+                billId: "bill-40",
+              },
+            ],
+          },
+        ],
+      },
+    ]);
+
+    const merged = mergePublishedStandaloneBills(existing, [
+      {
+        id: "bill-40",
+        name: "救急車買い替え",
+        billNumber: "議第40号",
+        status: "approved",
+        updatedAt: "2026-06-12T00:00:00Z",
+        title: "古い救急車を買い換えます",
+        summary: "概要",
+      },
+      {
+        id: "bill-38",
+        name: "令和8年度一般会計補正予算",
+        billNumber: "議第38号",
+        status: "approved",
+        updatedAt: "2026-06-15T00:00:00Z",
+        title: "トキハ別府店にマイナンバーカード更新の臨時窓口を開きます",
+        summary: "臨時窓口を開設します。",
+      },
+    ]);
+
+    expect(merged).toHaveLength(2);
+    expect(merged[1]).toEqual({
+      billId: "bill-38",
+      title: "トキハ別府店にマイナンバーカード更新の臨時窓口を開きます",
+      officialName: "令和8年度一般会計補正予算",
+      billNumber: "議第38号",
+      description: "臨時窓口を開設します。",
+      kind: "予算",
+      updatedAt: "2026-06-15T00:00:00Z",
+      status: "approved",
+      categories: [],
+      relatedTopicArticleIds: [],
+      relatedTopicTitles: [],
+      references: [],
+    });
   });
 });

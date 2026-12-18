@@ -1,5 +1,6 @@
 import { ExternalLink } from "lucide-react";
 import Link from "next/link";
+import { siteConfig } from "@/config/site.config";
 import { getFactionDirectoryLink } from "@/features/politicians/shared/utils/faction-directory-links";
 import type {
   BillVoteResult,
@@ -8,7 +9,6 @@ import type {
   MemberVote,
 } from "../types/bill-vote";
 import { getVotePersonHref, groupBillVotes } from "../utils/bill-votes";
-import { siteConfig } from "@/config/site.config";
 
 const RESULT_LABELS: Record<BillVoteResult, string> = {
   for: "賛成",
@@ -191,18 +191,21 @@ export function BillVoteSection({
           </ul>
         </div>
       )}
-      <p className="text-sm text-mirai-text-secondary">
-        出典：
-        <a
-          href={`${snapshot.sourceUrl}#page=${snapshot.sourcePage}`}
-          target="_blank"
-          rel="noopener noreferrer"
-          className="inline-flex items-center gap-1 text-mirai-text underline decoration-primary-accent underline-offset-2"
-        >
-          {siteConfig.councilName}の議決結果（PDF・{snapshot.sourcePage}ページ）
-          <ExternalLink aria-hidden="true" className="size-3.5" />
-        </a>
-      </p>
+      {snapshot.sourceUrl && (
+        <p className="text-sm text-mirai-text-secondary">
+          出典：
+          <a
+            href={`${snapshot.sourceUrl}#page=${snapshot.sourcePage}`}
+            target="_blank"
+            rel="noopener noreferrer"
+            className="inline-flex items-center gap-1 text-mirai-text underline decoration-primary-accent underline-offset-2"
+          >
+            {siteConfig.councilName}の議決結果（PDF・{snapshot.sourcePage}
+            ページ）
+            <ExternalLink aria-hidden="true" className="size-3.5" />
+          </a>
+        </p>
+      )}
     </section>
   );
 }
