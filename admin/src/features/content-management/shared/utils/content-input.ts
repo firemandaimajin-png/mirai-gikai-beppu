@@ -74,6 +74,11 @@ export const sessionMetadataInput = z.object({
   bills: z.array(billInput).nullable(),
 });
 
+export const booleanInput = z.preprocess(
+  (value) => value === true || value === "true" || value === "on",
+  z.boolean()
+);
+
 export const sessionInput = z.object({
   session_title: titleInput,
   date: dateInput,
@@ -81,6 +86,11 @@ export const sessionInput = z.object({
   detailed_summary: optionalText,
   decisions: optionalText,
   content: optionalText,
+  pdf_url: httpUrl
+    .optional()
+    .default("")
+    .transform((value) => value || null),
+  show_full_text: booleanInput.default(false),
   ...sessionMetadataInput.shape,
 });
 

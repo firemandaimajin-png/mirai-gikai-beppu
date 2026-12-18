@@ -10,6 +10,7 @@ import {
   nonEmptyLines,
   pageHref,
   proposalInput,
+  sessionInput,
   sessionMetadataInput,
   youtubeUrl,
 } from "./content-input";
@@ -170,5 +171,41 @@ describe("管理画面の入力検証", () => {
       "/minutes?type=%E5%A7%94%E5%93%A1%E4%BC%9A&page=2"
     );
     expect(nonEmptyLines(" A\r\n\n B \n")).toEqual(["A", "B"]);
+  });
+  it("議事録セッションのPDF URLと全文表示フラグを検証する", () => {
+    const base = {
+      session_title: "第1日",
+      date: "2026-12-01",
+      summary: "",
+      detailed_summary: "",
+      decisions: "",
+      content: "本文",
+      attendees: null,
+      bills: null,
+    };
+    const defaultParsed = sessionInput.parse(base);
+    expect(defaultParsed.pdf_url).toBeNull();
+    expect(defaultParsed.show_full_text).toBe(false);
+
+    const withPdf = sessionInput.parse({
+      ...base,
+      pdf_url: " https://example.com/minutes.pdf ",
+      show_full_text: "false",
+    });
+    expect(withPdf.pdf_url).toBe("https://example.com/minutes.pdf");
+    expect(withPdf.show_full_text).toBe(false);
+
+    const withFullText = sessionInput.parse({
+      ...base,
+      pdf_url: "",
+      show_full_text: "true",
+    });
+    expect(withFullText.pdf_url).toBeNull();
+    expect(withFullText.show_full_text).toBe(true);
+
+    expect(
+      sessionInput.safeParse({ ...base, pdf_url: "javascript:alert(1)" })
+        .success
+    ).toBe(false);
   });
 });
