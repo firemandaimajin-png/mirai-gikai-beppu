@@ -40,6 +40,7 @@ export type BillPickupItem = {
   kind: BillPickupKind;
   updatedAt: string | null;
   status: string | null;
+  hasInterviewConfig?: boolean;
   categories: string[];
   relatedTopicArticleIds: string[];
   relatedTopicTitles: string[];
@@ -254,6 +255,19 @@ export function addBillPickupStatuses(
     status: statusByBillId.has(item.billId)
       ? (statusByBillId.get(item.billId) ?? null)
       : null,
+  }));
+}
+
+/**
+ * 公開中のAIインタビュー設定（status = 'public'）がある議案にフラグを付与する
+ */
+export function addBillPickupInterviewConfigs(
+  items: BillPickupItem[],
+  publicInterviewBillIds: Set<string>
+): BillPickupItem[] {
+  return items.map((item) => ({
+    ...item,
+    hasInterviewConfig: publicInterviewBillIds.has(item.billId),
   }));
 }
 

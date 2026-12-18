@@ -14,6 +14,7 @@ import {
 } from "@/features/bills/server/repositories/bill-repository";
 import {
   addBillPickupCategories,
+  addBillPickupInterviewConfigs,
   addBillPickupStatuses,
   addBillPickupTagCategories,
   addBillPickupTitles,
@@ -75,18 +76,21 @@ export async function getBillPickups() {
     );
   }
   return sortBillPickupItemsByLatestReferenceDate(
-    addBillPickupStatuses(
-      addBillPickupUpdatedAt(
-        addBillPickupTitles(
-          addBillPickupTagCategories(
-            addBillPickupCategories(items, articles),
-            tagLabelsByBillId
+    addBillPickupInterviewConfigs(
+      addBillPickupStatuses(
+        addBillPickupUpdatedAt(
+          addBillPickupTitles(
+            addBillPickupTagCategories(
+              addBillPickupCategories(items, articles),
+              tagLabelsByBillId
+            ),
+            titles
           ),
-          titles
+          dates
         ),
-        dates
+        statuses
       ),
-      statuses
+      publicInterviewBillIds
     )
   ).map((item) => ({
     ...item,

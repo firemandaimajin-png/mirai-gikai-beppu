@@ -2,6 +2,7 @@ import { describe, expect, it } from "vitest";
 import { siteConfig } from "@/config/site.config";
 import {
   addBillPickupCategories,
+  addBillPickupInterviewConfigs,
   addBillPickupTagCategories,
   addBillPickupTitles,
   addBillPickupUpdatedAt,

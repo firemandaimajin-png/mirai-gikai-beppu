@@ -2,6 +2,7 @@ import "server-only";
 import { MessageCircle } from "lucide-react";
 import Link from "next/link";
 import { notFound } from "next/navigation";
+import { siteConfig } from "@/config/site.config";
 import { Button } from "@/components/ui/button";
 import { DifficultySelector } from "@/features/bill-difficulty/client/components/difficulty-selector";
 import { getDifficultyLevel } from "@/features/bill-difficulty/server/loaders/get-difficulty-level";
@@ -10,6 +11,9 @@ import { BillContent } from "@/features/bills/server/components/bill-detail/bill
 import { getPublishedArticles } from "@/features/bills/server/loaders/get-articles";
 import { getBillContentWithDifficulty } from "@/features/bills/server/loaders/helpers/get-bill-content";
 import type { BillStatusEnum } from "@/features/bills/shared/types";
+import { InterviewLandingSection } from "@/features/interview-config/client/components/interview-landing-section";
+import { getInterviewConfig } from "@/features/interview-config/server/loaders/get-interview-config";
+import { getInterviewLPLink } from "@/features/interview-config/shared/utils/interview-links";
 import {
   getPublishedPoliticians,
   getRecordedPoliticians,
@@ -44,6 +48,7 @@ export async function BillPickupDetailView({
     content,
     hardContent,
     articles,
+    interviewConfig,
     recordedPoliticians,
     publishedPoliticians,
   ] = await Promise.all([
@@ -52,6 +57,9 @@ export async function BillPickupDetailView({
       ? getBillContentWithDifficulty(id, "hard")
       : Promise.resolve(null),
     getPublishedArticles(),
+    siteConfig.features.aiInterview
+      ? getInterviewConfig(id)
+      : Promise.resolve(null),
     voteSnapshot ? getRecordedPoliticians() : Promise.resolve([]),
     voteSnapshot ? getPublishedPoliticians() : Promise.resolve([]),
   ]);
@@ -70,10 +78,12 @@ export async function BillPickupDetailView({
     : null;
   if (topicId && !topicArticle) notFound();
   const theme = topicArticle ? buildTopicBillDetail(item, topicArticle) : null;
+  const showBillInterview =
+    siteConfig.features.aiInterview && interviewConfig != null && !topicArticle;
   const interviews = getBillTopicInterviews(
     id,
     topicArticle ? [topicArticle] : articles
-  );
+  ).filter((interview) => !showBillInterview || interview.billId !== id);
   const normalSection = extractMarkdownSection(content.content, DETAIL_HEADING);
   // 「詳しく」は難易度 hard の本文の同じ見出しを使う（無ければ準備中）
   const detailBody = theme
@@ -183,6 +193,12 @@ export async function BillPickupDetailView({
           }
         />
       )}
+      {showBillInterview && interviewConfig && (
+        <InterviewLandingSection
+          billId={id}
+          estimatedDuration={interviewConfig.estimated_duration}
+        />
+      )}
       {interviews.length > 0 && (
         <section className="space-y-4 rounded-xl border border-mirai-border bg-white p-6">
           <h2 className="text-xl font-bold text-mirai-text">
@@ -196,7 +212,7 @@ export async function BillPickupDetailView({
               <li key={interview.billId} className="space-y-2">
                 <p className="text-sm text-mirai-text">{interview.title}</p>
                 <Button asChild variant="outline">
-                  <Link href={`/bills/${interview.billId}/interview`}>
+                  <Link href={getInterviewLPLink(interview.billId)}>
                     <MessageCircle aria-hidden="true" />
                     AIインタビューへ進む
                   </Link>
