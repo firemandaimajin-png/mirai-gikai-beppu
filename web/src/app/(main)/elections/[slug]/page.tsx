@@ -11,10 +11,13 @@ import Link from "next/link";
 import { Container } from "@/components/layouts/container";
 import { siteConfig } from "@/config/site.config";
 import { ElectionCandidatesExplorer } from "@/features/elections/client/components/election-candidates-explorer";
+import { ElectionInterviewVoicesCard } from "@/features/elections/client/components/election-interview-voices-card";
 import {
+  fetchFeaturedElectionVoices,
   findElectionBySlug,
   findPublishedCandidatesByElectionId,
 } from "@/features/elections/server/repositories/election-repository";
+import { getElectionInterviewConfig } from "@/features/interview-config/server/loaders/get-interview-config";
 
 export const dynamic = "force-dynamic";
 
@@ -65,7 +68,11 @@ export default async function ElectionSpecialPage({
     );
   }
 
-  const candidates = await findPublishedCandidatesByElectionId(election.id);
+  const [candidates, interviewConfig, voices] = await Promise.all([
+    findPublishedCandidatesByElectionId(election.id),
+    getElectionInterviewConfig(election.id),
+    fetchFeaturedElectionVoices(election.id),
+  ]);
   const candidateTerm = getCandidateTermByNoticeDate(election.notice_date);
   const showResultsBadge = hasAnyElectionResult(candidates);
   const issueFields = resolveEffectiveIssueFields(election.issue_fields);
@@ -142,6 +149,13 @@ export default async function ElectionSpecialPage({
         candidateTerm={candidateTerm}
         candidates={candidates}
         issueFields={issueFields}
+      />
+
+      {/* 匿名AIインタビュー・みんなの生の声（一体カード） */}
+      <ElectionInterviewVoicesCard
+        slug={slug}
+        hasPublicInterview={Boolean(interviewConfig)}
+        voices={voices}
       />
 
       {/* 既存議会ページへの導線 */}

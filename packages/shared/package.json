@@ -86,6 +86,10 @@
     "./elections/election-utils": {
       "types": "./src/elections/election-utils.ts",
       "default": "./src/elections/election-utils.ts"
+    },
+    "./elections/election-interview": {
+      "types": "./src/elections/election-interview.ts",
+      "default": "./src/elections/election-interview.ts"
     }
   },
   "devDependencies": {

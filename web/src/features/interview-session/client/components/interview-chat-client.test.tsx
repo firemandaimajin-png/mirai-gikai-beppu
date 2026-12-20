@@ -12,11 +12,11 @@ import {
   it,
   vi,
 } from "vitest";
+import { siteConfig } from "@/config/site.config";
 import {
   INTERVIEW_CONTINUE_REQUEST_MESSAGE,
   INTERVIEW_SUMMARY_REQUEST_MESSAGE,
 } from "../utils/interview-wrap-up";
-import { siteConfig } from "@/config/site.config";
 
 const { mockSubmit, mockState } = vi.hoisted(() => ({
   mockSubmit: vi.fn(),

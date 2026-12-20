@@ -10,6 +10,10 @@ import {
   validateImageFile,
 } from "@/features/content-management/shared/utils/image-file";
 import {
+  invalidateWebCache,
+  WEB_CACHE_TAGS,
+} from "@/lib/utils/cache-invalidation";
+import {
   electionCandidateInput,
   electionSettingsInput,
 } from "../../shared/utils/election-input";
@@ -19,22 +23,27 @@ import {
   deleteElectionCandidate,
   toggleElectionCandidatePublished,
   updateElectionCandidate,
+  updateElectionReportAdminVisibility,
   updateElectionSetting,
+  updateElectionVoiceFeatured,
+  upsertElectionInterviewStatus,
 } from "../repositories/election-repository";
 
-function revalidateElectionPaths(slug?: string) {
+async function revalidateElectionPaths(slug?: string) {
   revalidatePath("/elections");
   revalidatePath("/");
   if (slug) {
     revalidatePath(`/elections/${slug}`, "layout");
+    revalidatePath(`/election/${slug}/reports`);
   }
+  await invalidateWebCache([WEB_CACHE_TAGS.ELECTION, WEB_CACHE_TAGS.HOMEPAGE]);
 }
 
 export async function createElectionSettingAction(input: unknown) {
   await requireAdmin();
   const parsed = electionSettingsInput.parse(input);
   const created = await createElectionSetting(parsed);
-  revalidateElectionPaths(created.slug);
+  await revalidateElectionPaths(created.slug);
   return created;
 }
 
@@ -43,7 +52,7 @@ export async function saveElectionSettingAction(id: string, input: unknown) {
   const parsedId = recordId.parse(id);
   const parsed = electionSettingsInput.parse(input);
   const updated = await updateElectionSetting(parsedId, parsed);
-  revalidateElectionPaths(updated.slug);
+  await revalidateElectionPaths(updated.slug);
   return updated;
 }
 
@@ -57,7 +66,7 @@ export async function saveElectionCandidateAction(
     id === null
       ? await createElectionCandidate(parsed)
       : await updateElectionCandidate(recordId.parse(id), parsed);
-  revalidateElectionPaths(saved.election_slug);
+  await revalidateElectionPaths(saved.election_slug);
   return saved;
 }
 
@@ -67,7 +76,7 @@ export async function deleteElectionCandidateAction(
 ) {
   await requireAdmin();
   await deleteElectionCandidate(recordId.parse(id));
-  revalidateElectionPaths(electionSlug);
+  await revalidateElectionPaths(electionSlug);
 }
 
 export async function toggleElectionCandidatePublishedAction(
@@ -79,8 +88,62 @@ export async function toggleElectionCandidatePublishedAction(
     recordId.parse(id),
     Boolean(isPublished)
   );
-  revalidateElectionPaths(updated.election_slug);
+  await revalidateElectionPaths(updated.election_slug);
   return updated;
+}
+
+export async function toggleElectionInterviewStatusAction(params: {
+  electionId: string;
+  electionTitle: string;
+  electionSlug: string;
+  isPublic: boolean;
+}) {
+  await requireAdmin();
+  const updated = await upsertElectionInterviewStatus(
+    recordId.parse(params.electionId),
+    params.electionTitle,
+    params.isPublic ? "public" : "closed"
+  );
+  await invalidateWebCache([
+    WEB_CACHE_TAGS.ELECTION,
+    WEB_CACHE_TAGS.INTERVIEW_CONFIGS,
+  ]);
+  revalidatePath("/elections");
+  return updated;
+}
+
+export async function updateElectionReportVisibilityAction(params: {
+  reportId: string;
+  isPublicByAdmin: boolean;
+  slug: string;
+}) {
+  await requireAdmin();
+  await updateElectionReportAdminVisibility(
+    recordId.parse(params.reportId),
+    Boolean(params.isPublicByAdmin)
+  );
+  await invalidateWebCache([
+    WEB_CACHE_TAGS.ELECTION,
+    WEB_CACHE_TAGS.PUBLIC_INTERVIEW_REPORTS,
+  ]);
+  revalidatePath(`/election/${params.slug}/reports`);
+}
+
+export async function toggleElectionVoiceFeaturedAction(params: {
+  reportId: string;
+  featured: boolean;
+  slug: string;
+}) {
+  await requireAdmin();
+  await updateElectionVoiceFeatured(
+    recordId.parse(params.reportId),
+    Boolean(params.featured)
+  );
+  await invalidateWebCache([
+    WEB_CACHE_TAGS.ELECTION,
+    WEB_CACHE_TAGS.PUBLIC_INTERVIEW_REPORTS,
+  ]);
+  revalidatePath(`/election/${params.slug}/reports`);
 }
 
 export async function uploadCandidateAvatarAction(input: FormData) {

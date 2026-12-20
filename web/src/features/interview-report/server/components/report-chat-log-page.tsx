@@ -1,5 +1,6 @@
 import "server-only";
 
+import { getElectionSpecialLink } from "@mirai-gikai/shared/elections/election-interview";
 import { Bot, UserRound } from "lucide-react";
 import Link from "next/link";
 import { notFound } from "next/navigation";
@@ -27,8 +28,13 @@ export async function ReportChatLogPage({ reportId }: ReportChatLogPageProps) {
     notFound();
   }
 
-  const { report, messages, bill } = data;
-  const billName = bill.bill_content?.title || bill.name;
+  const { report, messages, bill, election } = data;
+  const targetTitle = election
+    ? election.title
+    : (bill?.bill_content?.title ?? bill?.name ?? "");
+  const targetHref = election
+    ? getElectionSpecialLink(election.slug)
+    : getBillDetailLink(report.bill_id ?? "");
   const characterCount = countCharacters(messages);
   const opinions = parseOpinions(report.opinions);
   const reactionData = await getReportReactions(reportId);
@@ -43,12 +49,9 @@ export async function ReportChatLogPage({ reportId }: ReportChatLogPageProps) {
             インタビューレポート
           </h1>
 
-          {/* Bill Name */}
-          <Link
-            href={getBillDetailLink(report.bill_id)}
-            className="text-sm text-black underline mt-2"
-          >
-            {billName}
+          {/* Target Name */}
+          <Link href={targetHref} className="text-sm text-black underline mt-2">
+            {targetTitle}
           </Link>
 
           {/* Stance and Meta Info */}
@@ -87,15 +90,19 @@ export async function ReportChatLogPage({ reportId }: ReportChatLogPageProps) {
           {/* Opinions Section */}
           <OpinionsList opinions={opinions} />
 
-          {/* Back to Report / Bill Buttons */}
+          {/* Back to Report / Bill / Election Buttons */}
           <div className="flex flex-col gap-3">
             <BackToReportButton reportId={reportId} />
-            <BackToBillButton billId={report.bill_id} />
+            <BackToBillButton
+              billId={report.bill_id}
+              electionSlug={election?.slug}
+            />
           </div>
 
           {/* Breadcrumb Navigation */}
           <ReportBreadcrumb
             billId={report.bill_id}
+            election={election}
             reportId={reportId}
             additionalItems={[{ label: "すべての会話ログ" }]}
           />

@@ -1,7 +1,7 @@
 "use client";
 
-import type { ChangeEvent } from "react";
 import Image from "next/image";
+import type { ChangeEvent } from "react";
 import { useEffect, useRef } from "react";
 import {
   PromptInput,

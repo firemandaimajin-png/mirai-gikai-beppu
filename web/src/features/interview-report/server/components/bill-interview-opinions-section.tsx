@@ -1,7 +1,7 @@
 import "server-only";
 
-import Link from "next/link";
 import { ChevronRight } from "lucide-react";
+import Link from "next/link";
 import { Button } from "@/components/ui/button";
 import { ReactionButtonsInline } from "@/features/report-reaction/client/components/reaction-buttons-inline";
 import { AnonymousAuthProvider } from "@/features/report-reaction/client/components/report-card-with-reactions";

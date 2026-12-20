@@ -1,16 +1,16 @@
 "use client";
 
 import { useMemo, useState } from "react";
-import { cn } from "@/lib/utils";
 import { useAnonymousSupabaseUser } from "@/features/chat/client/hooks/use-anonymous-supabase-user";
 import { ReactionButtonsInline } from "@/features/report-reaction/client/components/reaction-buttons-inline";
 import type { ReportReactionData } from "@/features/report-reaction/shared/types";
-import { ReportCard } from "../../shared/components/report-card";
+import { cn } from "@/lib/utils";
 import type { PublicInterviewReport } from "../../server/loaders/get-public-reports-by-bill-id";
+import { ReportCard } from "../../shared/components/report-card";
 import {
-  type StanceFilter,
   countReportsByStance,
   filterReportsByStance,
+  type StanceFilter,
   stanceFilterLabels,
   stanceFilterOrder,
 } from "../../shared/utils/stance-filter";

@@ -21,12 +21,14 @@ import { type InitialMessage, useParsedMessages } from "./use-parsed-messages";
 import { useQuickReplies } from "./use-quick-replies";
 
 interface UseInterviewChatProps {
-  billId: string;
+  billId?: string;
+  interviewConfigId?: string;
   initialMessages: InitialMessage[];
 }
 
 export function useInterviewChat({
   billId,
+  interviewConfigId,
   initialMessages,
 }: UseInterviewChatProps) {
   // 初期メッセージのパース
@@ -155,6 +157,7 @@ export function useInterviewChat({
         userMessageText
       ),
       billId,
+      interviewConfigId,
       currentStage,
       nextQuestionId,
     };
