@@ -34,6 +34,174 @@ export type Database = {
   }
   public: {
     Tables: {
+      election_candidates: {
+        Row: {
+          age: number | null
+          answered_at: string | null
+          avatar_url: string | null
+          contact_status: string
+          created_at: string
+          direct_answers: Json
+          direct_headline: string
+          district: string | null
+          election_id: string
+          election_result: string
+          election_slug: string
+          gazette_published_at: string | null
+          gazette_url: string | null
+          id: string
+          is_ai_summarized: boolean
+          is_published: boolean
+          issue_answers: Json
+          kana: string
+          name: string
+          official_url: string | null
+          party_support: string
+          policy_tags: string[]
+          press_sources: Json
+          press_summary: string
+          profile_summary: string
+          sns_url: string | null
+          social_links: Json
+          source_category: string
+          source_note: string | null
+          status: string
+          updated_at: string
+          vote_count: number | null
+        }
+        Insert: {
+          age?: number | null
+          answered_at?: string | null
+          avatar_url?: string | null
+          contact_status?: string
+          created_at?: string
+          direct_answers?: Json
+          direct_headline?: string
+          district?: string | null
+          election_id: string
+          election_result?: string
+          election_slug: string
+          gazette_published_at?: string | null
+          gazette_url?: string | null
+          id?: string
+          is_ai_summarized?: boolean
+          is_published?: boolean
+          issue_answers?: Json
+          kana?: string
+          name: string
+          official_url?: string | null
+          party_support?: string
+          policy_tags?: string[]
+          press_sources?: Json
+          press_summary?: string
+          profile_summary?: string
+          sns_url?: string | null
+          social_links?: Json
+          source_category?: string
+          source_note?: string | null
+          status?: string
+          updated_at?: string
+          vote_count?: number | null
+        }
+        Update: {
+          age?: number | null
+          answered_at?: string | null
+          avatar_url?: string | null
+          contact_status?: string
+          created_at?: string
+          direct_answers?: Json
+          direct_headline?: string
+          district?: string | null
+          election_id?: string
+          election_result?: string
+          election_slug?: string
+          gazette_published_at?: string | null
+          gazette_url?: string | null
+          id?: string
+          is_ai_summarized?: boolean
+          is_published?: boolean
+          issue_answers?: Json
+          kana?: string
+          name?: string
+          official_url?: string | null
+          party_support?: string
+          policy_tags?: string[]
+          press_sources?: Json
+          press_summary?: string
+          profile_summary?: string
+          sns_url?: string | null
+          social_links?: Json
+          source_category?: string
+          source_note?: string | null
+          status?: string
+          updated_at?: string
+          vote_count?: number | null
+        }
+        Relationships: [
+          {
+            foreignKeyName: "election_candidates_election_id_fkey"
+            columns: ["election_id"]
+            isOneToOne: false
+            referencedRelation: "election_settings"
+            referencedColumns: ["id"]
+          },
+          {
+            foreignKeyName: "election_candidates_election_slug_fkey"
+            columns: ["election_slug"]
+            isOneToOne: false
+            referencedRelation: "election_settings"
+            referencedColumns: ["slug"]
+          },
+        ]
+      }
+      election_settings: {
+        Row: {
+          created_at: string
+          early_voting_end: string | null
+          early_voting_start: string | null
+          id: string
+          is_published: boolean
+          issue_fields: Json
+          notice_date: string | null
+          policy_note: string
+          show_on_top: boolean
+          slug: string
+          title: string
+          updated_at: string
+          voting_date: string | null
+        }
+        Insert: {
+          created_at?: string
+          early_voting_end?: string | null
+          early_voting_start?: string | null
+          id?: string
+          is_published?: boolean
+          issue_fields?: Json
+          notice_date?: string | null
+          policy_note?: string
+          show_on_top?: boolean
+          slug: string
+          title: string
+          updated_at?: string
+          voting_date?: string | null
+        }
+        Update: {
+          created_at?: string
+          early_voting_end?: string | null
+          early_voting_start?: string | null
+          id?: string
+          is_published?: boolean
+          issue_fields?: Json
+          notice_date?: string | null
+          policy_note?: string
+          show_on_top?: boolean
+          slug?: string
+          title?: string
+          updated_at?: string
+          voting_date?: string | null
+        }
+        Relationships: []
+      }
       homepage_content: {
         Row: {
           content: Json

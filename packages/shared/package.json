@@ -78,6 +78,14 @@
     "./stream/inject-json-fields": {
       "types": "./src/stream/inject-json-fields.ts",
       "default": "./src/stream/inject-json-fields.ts"
+    },
+    "./elections/election-constants": {
+      "types": "./src/elections/election-constants.ts",
+      "default": "./src/elections/election-constants.ts"
+    },
+    "./elections/election-utils": {
+      "types": "./src/elections/election-utils.ts",
+      "default": "./src/elections/election-utils.ts"
     }
   },
   "devDependencies": {

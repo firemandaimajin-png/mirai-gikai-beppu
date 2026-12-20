@@ -19,6 +19,7 @@ import { hasPublishedMeetings } from "@/features/committee-minutes/server/loader
 import { CurrentCouncilSession } from "@/features/council-sessions/client/components/current-council-session";
 import { getCurrentCouncilSession } from "@/features/council-sessions/server/loaders/get-current-council-session";
 import { getNextCouncilSession } from "@/features/council-sessions/server/loaders/get-next-council-session";
+import { TopElectionBanner } from "@/features/elections/server/components/top-election-banner";
 import { getLatestSessionWithQuestions } from "@/features/general-questions/server/loaders/get-latest-session-with-questions";
 import { InformationSection } from "@/features/information/server/components/information-section";
 import { getJapanTime } from "@/lib/utils/date";
@@ -133,6 +134,10 @@ export async function HomeView() {
 
       <Container className="pt-6">
         <InformationSection />
+      </Container>
+
+      <Container className="pt-4">
+        <TopElectionBanner />
       </Container>
 
       <Container className="pt-6">
