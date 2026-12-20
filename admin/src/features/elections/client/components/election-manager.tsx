@@ -13,7 +13,8 @@ import {
   resolveEffectiveIssueFields,
   sortCandidatesByKana,
 } from "@mirai-gikai/shared/elections/election-utils";
-import { Edit3, Plus, Trash2 } from "lucide-react";
+import { ArrowRight, Edit3, MessageSquare, Plus, Trash2 } from "lucide-react";
+import Link from "next/link";
 import { useRouter } from "next/navigation";
 import { useState } from "react";
 import { toast } from "sonner";
@@ -28,9 +29,11 @@ import {
   deleteElectionCandidateAction,
   saveElectionSettingAction,
   toggleElectionCandidatePublishedAction,
+  toggleElectionInterviewStatusAction,
 } from "../../server/actions/election-actions";
 import type {
   ElectionCandidateRow,
+  ElectionInterviewConfigRow,
   ElectionSettingRow,
 } from "../../server/repositories/election-repository";
 import { CandidateForm } from "./candidate-form";
@@ -39,12 +42,14 @@ type ElectionManagerProps = {
   initialElections: ElectionSettingRow[];
   initialSelectedId: string | null;
   initialCandidates: ElectionCandidateRow[];
+  initialInterviewConfig: ElectionInterviewConfigRow | null;
 };
 
 export function ElectionManager({
   initialElections,
   initialSelectedId,
   initialCandidates,
+  initialInterviewConfig,
 }: ElectionManagerProps) {
   const router = useRouter();
   const [elections, setElections] = useState(initialElections);
@@ -82,6 +87,10 @@ export function ElectionManager({
       : [...DEFAULT_ISSUE_FIELDS]
   );
   const [savingSettings, setSavingSettings] = useState(false);
+  const [interviewConfig, setInterviewConfig] = useState(
+    initialInterviewConfig
+  );
+  const [togglingInterview, setTogglingInterview] = useState(false);
 
   // 候補者編集 state
   const [editingCandidate, setEditingCandidate] = useState<
@@ -184,6 +193,34 @@ export function ElectionManager({
       toast.error(
         error instanceof Error ? error.message : "公開切替に失敗しました"
       );
+    }
+  }
+
+  async function handleToggleInterview(checked: boolean) {
+    if (!selected) return;
+    setTogglingInterview(true);
+    try {
+      const updated = await toggleElectionInterviewStatusAction({
+        electionId: selected.id,
+        electionTitle: selected.title,
+        electionSlug: selected.slug,
+        isPublic: checked,
+      });
+      setInterviewConfig(updated);
+      toast.success(
+        checked
+          ? "匿名AIインタビューを公開しました"
+          : "匿名AIインタビューを非公開にしました"
+      );
+      router.refresh();
+    } catch (error) {
+      toast.error(
+        error instanceof Error
+          ? error.message
+          : "インタビュー設定の更新に失敗しました"
+      );
+    } finally {
+      setTogglingInterview(false);
     }
   }
 
@@ -427,6 +464,50 @@ export function ElectionManager({
                 : "選挙設定を保存"}
           </Button>
         </form>
+      )}
+
+      {/* 匿名AIインタビュー（みんなの生の声）カード */}
+      {selected && !creatingElection && (
+        <section className="rounded-lg border bg-card p-4 sm:p-6 space-y-4">
+          <div className="flex flex-wrap items-center justify-between gap-4">
+            <div className="space-y-1">
+              <div className="flex items-center gap-2">
+                <MessageSquare className="h-4 w-4 text-primary" />
+                <h2 className="text-lg font-bold">
+                  匿名AIインタビュー（みんなの生の声）
+                </h2>
+                <Badge
+                  variant={
+                    interviewConfig?.status === "public"
+                      ? "default"
+                      : "secondary"
+                  }
+                >
+                  {interviewConfig?.status === "public" ? "公開中" : "非公開"}
+                </Badge>
+              </div>
+              <p className="text-sm text-muted-foreground">
+                ON
+                にすると一括回答モード（bulk）＋標準4問で公開され、特設ページから回答できるようになります。
+              </p>
+            </div>
+            <div className="flex items-center gap-3">
+              <Switch
+                id="el-interview-public"
+                checked={interviewConfig?.status === "public"}
+                disabled={togglingInterview}
+                onCheckedChange={handleToggleInterview}
+                aria-label="匿名AIインタビューを公開する"
+              />
+              <Link href={`/election/${selected.slug}/reports`}>
+                <Button type="button" variant="outline" size="sm">
+                  みんなの生の声を管理
+                  <ArrowRight className="ml-1.5 h-3.5 w-3.5" />
+                </Button>
+              </Link>
+            </div>
+          </div>
+        </section>
       )}
 
       {/* 候補者一覧または編集フォーム */}

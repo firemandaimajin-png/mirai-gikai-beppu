@@ -1,6 +1,7 @@
 import { requireAdmin } from "@/features/auth/server/lib/auth-server";
 import { ElectionManager } from "@/features/elections/client/components/election-manager";
 import {
+  getElectionInterviewConfig,
   listElectionCandidates,
   listElectionSettings,
 } from "@/features/elections/server/repositories/election-repository";
@@ -15,7 +16,12 @@ export default async function ElectionsAdminPage({
   const elections = await listElectionSettings();
   const selectedId =
     elections.find((e) => e.id === electionId)?.id ?? elections[0]?.id ?? null;
-  const candidates = selectedId ? await listElectionCandidates(selectedId) : [];
+  const [candidates, interviewConfig] = selectedId
+    ? await Promise.all([
+        listElectionCandidates(selectedId),
+        getElectionInterviewConfig(selectedId),
+      ])
+    : [[], null];
 
   return (
     <div className="container mx-auto space-y-6 py-8">
@@ -30,6 +36,7 @@ export default async function ElectionsAdminPage({
         initialElections={elections}
         initialSelectedId={selectedId}
         initialCandidates={candidates}
+        initialInterviewConfig={interviewConfig}
       />
     </div>
   );

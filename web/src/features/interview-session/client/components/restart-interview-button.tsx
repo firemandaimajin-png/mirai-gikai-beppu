@@ -1,5 +1,6 @@
 "use client";
 
+import { getElectionInterviewChatLink } from "@mirai-gikai/shared/elections/election-interview";
 import { RotateCcw } from "lucide-react";
 import { useRouter } from "next/navigation";
 import { useState } from "react";
@@ -9,13 +10,15 @@ import { archiveInterviewSession } from "../../server/actions/archive-interview-
 
 interface RestartInterviewButtonProps {
   sessionId: string;
-  billId: string;
+  billId?: string;
+  electionSlug?: string;
   previewToken?: string;
 }
 
 export function RestartInterviewButton({
   sessionId,
   billId,
+  electionSlug,
   previewToken,
 }: RestartInterviewButtonProps) {
   const router = useRouter();
@@ -33,7 +36,9 @@ export function RestartInterviewButton({
       if (result.success) {
         // アーカイブ成功後、チャットページに遷移（新しいセッションが作成される）
         // 遷移完了までローディングを維持するため、成功時は setIsLoading(false) を呼ばない
-        const chatLink = getInterviewChatLink(billId, previewToken);
+        const chatLink = electionSlug
+          ? getElectionInterviewChatLink(electionSlug)
+          : getInterviewChatLink(billId ?? "", previewToken);
         router.push(chatLink);
       } else {
         console.error("Failed to archive session:", result.error);

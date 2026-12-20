@@ -10,7 +10,10 @@ import { getBillByIdAdmin } from "@/features/bills/server/loaders/get-bill-by-id
 import type { BillWithContent } from "@/features/bills/shared/types";
 import { resolveChatModel } from "@/features/chat/server/utils/resolve-chat-model";
 import type { InterviewConfig } from "@/features/interview-config/server/loaders/get-interview-config-admin";
-import { getInterviewConfigAdmin } from "@/features/interview-config/server/loaders/get-interview-config-admin";
+import {
+  getInterviewConfigAdmin,
+  getInterviewConfigByIdAdmin,
+} from "@/features/interview-config/server/loaders/get-interview-config-admin";
 import { getInterviewQuestions } from "@/features/interview-config/server/loaders/get-interview-questions";
 import { createInterviewSession } from "@/features/interview-session/server/actions/create-interview-session";
 import { getInterviewMessages } from "@/features/interview-session/server/loaders/get-interview-messages";
@@ -66,6 +69,7 @@ export type InterviewChatDeps = {
 export async function handleInterviewChatRequest({
   messages,
   billId,
+  interviewConfigId,
   currentStage,
   isRetry = false,
   deps,
@@ -77,10 +81,14 @@ export async function handleInterviewChatRequest({
   const getInterviewConfigFn =
     deps?.getInterviewConfig ?? getInterviewConfigAdmin;
   const getBillFn = deps?.getBill ?? getBillByIdAdmin;
-  const [interviewConfig, bill] = await Promise.all([
-    getInterviewConfigFn(billId),
-    getBillFn(billId),
-  ]);
+  const [interviewConfig, bill] = billId
+    ? await Promise.all([getInterviewConfigFn(billId), getBillFn(billId)])
+    : interviewConfigId
+      ? await Promise.all([
+          getInterviewConfigByIdAdmin(interviewConfigId),
+          Promise.resolve(null),
+        ])
+      : [null, null];
 
   if (!interviewConfig) {
     throw new Error("Interview config not found");
@@ -178,7 +186,7 @@ export async function handleInterviewChatRequest({
     configChatModel: interviewConfig.chat_model,
     telemetry: {
       sessionId: session.id,
-      billId,
+      billId: billId ?? interviewConfig.id,
       traceId,
       stage: currentStage,
     },
