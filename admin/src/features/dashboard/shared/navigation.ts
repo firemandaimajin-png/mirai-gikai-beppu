@@ -14,6 +14,7 @@ import {
   Tags,
   UserRound,
   Users,
+  Vote,
 } from "lucide-react";
 import { siteConfig } from "@/config/site.config";
 
@@ -96,6 +97,12 @@ export const contentLinks = [
     label: "インタビュー確認・公開",
     description: "回答・チャット履歴を確認し、要約を記事の「生の声」に掲載",
     icon: MessagesSquare,
+  },
+  {
+    href: "/elections",
+    label: "選挙特設ページ",
+    description: "選挙設定・争点・候補者情報・開票結果を管理",
+    icon: Vote,
   },
 ];
 
