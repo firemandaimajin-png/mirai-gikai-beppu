@@ -23,7 +23,7 @@ export type FeaturedVoiceRow = {
  */
 export function groupTopicVoicesByBillId(
   rows: FeaturedVoiceRow[],
-  max: number = TOPIC_VOICE_MAX_PER_TOPIC
+  max: number = Number.POSITIVE_INFINITY
 ): Map<string, TopicVoice[]> {
   const sorted = [...rows].sort(
     (a, b) => Date.parse(a.featuredAt) - Date.parse(b.featuredAt)

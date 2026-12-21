@@ -49,7 +49,8 @@ import {
 import { generateDefaultConfigName } from "../../shared/utils/default-config-name";
 
 interface InterviewConfigFormProps {
-  billId: string;
+  billId?: string;
+  electionSlug?: string;
   config: InterviewConfig | null;
   aiGeneratedThemes?: string[] | null;
   onAiThemesApplied?: () => void;
@@ -69,6 +70,7 @@ interface InterviewConfigFormProps {
 
 export function InterviewConfigForm({
   billId,
+  electionSlug,
   config,
   aiGeneratedThemes,
   onAiThemesApplied,
@@ -122,7 +124,9 @@ export function InterviewConfigForm({
     setIsSubmitting(true);
     try {
       const result = isNew
-        ? await createInterviewConfig(billId, data)
+        ? billId
+          ? await createInterviewConfig(billId, data)
+          : { success: false as const, error: "設定の作成対象が見つかりません" }
         : await updateInterviewConfig(config.id, data);
 
       if (result.success) {
@@ -132,7 +136,11 @@ export function InterviewConfigForm({
             await onConfigCreated(result.data.id);
           }
           toast.success("インタビュー設定を作成しました");
-          router.push(`/bills/${billId}/interview/${result.data.id}/edit`);
+          if (billId) {
+            router.push(`/bills/${billId}/interview/${result.data.id}/edit`);
+          } else if (electionSlug) {
+            router.push(`/election/${electionSlug}/interview/edit`);
+          }
         } else {
           toast.success("インタビュー設定を保存しました");
           router.refresh();
@@ -150,7 +158,7 @@ export function InterviewConfigForm({
 
   const [isPreviewing, setIsPreviewing] = useState(false);
   const handlePreview = async () => {
-    if (!config) {
+    if (!config || !billId) {
       toast.error("プレビューは設定保存後に利用できます");
       return;
     }
@@ -190,7 +198,7 @@ export function InterviewConfigForm({
 
   return (
     <div className="space-y-4">
-      {config && (
+      {config && billId && (
         <div className="flex justify-end">
           <Button
             type="button"
