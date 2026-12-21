@@ -491,7 +491,7 @@ export function ElectionManager({
                 にすると一括回答モード（bulk）＋標準4問で公開され、特設ページから回答できるようになります。
               </p>
             </div>
-            <div className="flex items-center gap-3">
+            <div className="flex flex-wrap items-center gap-3">
               <Switch
                 id="el-interview-public"
                 checked={interviewConfig?.status === "public"}
@@ -499,9 +499,15 @@ export function ElectionManager({
                 onCheckedChange={handleToggleInterview}
                 aria-label="匿名AIインタビューを公開する"
               />
+              <Link href={`/election/${selected.slug}/interview/edit`}>
+                <Button type="button" variant="outline" size="sm">
+                  質問・インタビュー内容を編集
+                  <ArrowRight className="ml-1.5 h-3.5 w-3.5" />
+                </Button>
+              </Link>
               <Link href={`/election/${selected.slug}/reports`}>
                 <Button type="button" variant="outline" size="sm">
-                  みんなの生の声を管理
+                  「みんなの生の声」・回答レポート管理
                   <ArrowRight className="ml-1.5 h-3.5 w-3.5" />
                 </Button>
               </Link>

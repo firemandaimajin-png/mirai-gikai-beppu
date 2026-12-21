@@ -18,14 +18,18 @@ export function isMainPage(pathname: string): boolean {
 
 /** インタビューチャットページかどうかを判定 */
 export function isInterviewPage(pathname: string): boolean {
-  // /bills/[id]/interview/chat
-  return /\/bills\/[^/]+\/interview\/chat$/.test(pathname);
+  // /bills/[id]/interview/chat または /elections/[slug]/interview/chat
+  return /^\/(?:preview\/)?(?:bills|elections)\/[^/]+\/interview\/chat$/.test(
+    pathname
+  );
 }
 
 /** インタビューセクション（LP・チャット含む）かどうかを判定 */
 export function isInterviewSection(pathname: string): boolean {
-  // /bills/[id]/interview 以下すべて
-  return /\/bills\/[^/]+\/interview(\/|$)/.test(pathname);
+  // /bills/[id]/interview または /elections/[slug]/interview 以下すべて
+  return /^\/(?:preview\/)?(?:bills|elections)\/[^/]+\/interview(\/|$)/.test(
+    pathname
+  );
 }
 
 export function shouldShowDifficultySelector(pathname: string): boolean {
