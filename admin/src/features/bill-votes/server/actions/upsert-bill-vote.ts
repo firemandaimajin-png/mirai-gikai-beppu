@@ -33,12 +33,11 @@ export async function upsertBillVote(
       !input.billNumber.trim() ||
       !input.targetTitle.trim() ||
       !input.meeting.trim() ||
-      !input.decisionDate.trim() ||
-      !input.sourceUrl.trim()
+      !input.decisionDate.trim()
     ) {
       return {
         success: false,
-        error: "議案番号・件名・会議名・議決日・PDF URLは必須です",
+        error: "議案番号・公式件名・会議名・議決日は必須です",
       };
     }
 

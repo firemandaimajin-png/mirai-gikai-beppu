@@ -1,5 +1,6 @@
 import "server-only";
 
+import { getElectionSpecialLink } from "@mirai-gikai/shared/elections/election-interview";
 import Image from "next/image";
 import Link from "next/link";
 import { notFound } from "next/navigation";
@@ -21,7 +22,12 @@ export async function PublicReportPage({ reportId }: PublicReportPageProps) {
     notFound();
   }
 
-  const billName = data.bill.bill_content?.title || data.bill.name;
+  const targetTitle = data.election
+    ? data.election.title
+    : (data.bill?.bill_content?.title ?? data.bill?.name ?? "");
+  const targetHref = data.election
+    ? getElectionSpecialLink(data.election.slug)
+    : getBillDetailLink(data.bill_id ?? "");
   const opinions = parseOpinions(data.opinions);
   const duration = calculateDuration(
     data.session_started_at,
@@ -31,11 +37,11 @@ export async function PublicReportPage({ reportId }: PublicReportPageProps) {
   return (
     <div className="min-h-dvh bg-mirai-surface">
       {/* 法案サムネイル画像 */}
-      {data.bill.thumbnail_url && (
+      {data.bill?.thumbnail_url && (
         <div className="relative w-full h-[320px]">
           <Image
             src={data.bill.thumbnail_url}
-            alt={billName}
+            alt={targetTitle}
             fill
             className="object-cover"
           />
@@ -49,11 +55,8 @@ export async function PublicReportPage({ reportId }: PublicReportPageProps) {
             <NewPostBadge contentType="interview_report" contentId={reportId} />
             インタビューレポート
           </h1>
-          <Link
-            href={getBillDetailLink(data.bill_id)}
-            className="text-sm text-black underline"
-          >
-            {billName}
+          <Link href={targetHref} className="text-sm text-black underline">
+            {targetTitle}
           </Link>
         </div>
       </div>
@@ -63,6 +66,7 @@ export async function PublicReportPage({ reportId }: PublicReportPageProps) {
         <ReportContent
           reportId={reportId}
           billId={data.bill_id}
+          election={data.election}
           summary={data.summary}
           stance={data.stance}
           role={data.role}

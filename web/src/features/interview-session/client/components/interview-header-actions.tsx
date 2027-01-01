@@ -1,5 +1,9 @@
 "use client";
 
+import {
+  extractElectionSlugFromPath,
+  getElectionInterviewLPLink,
+} from "@mirai-gikai/shared/elections/election-interview";
 import { usePathname, useRouter, useSearchParams } from "next/navigation";
 import { Button } from "@/components/ui/button";
 import { getInterviewLPLink } from "@/features/interview-config/shared/utils/interview-links";
@@ -13,11 +17,14 @@ export function InterviewHeaderActions() {
   const handleSaveAndExit = () => {
     const isPreview = pathname.startsWith("/preview");
     const billId = extractBillIdFromPath(pathname);
+    const electionSlug = extractElectionSlugFromPath(pathname);
     const previewToken = isPreview
       ? searchParams.get("token") || undefined
       : undefined;
 
-    if (billId) {
+    if (electionSlug) {
+      router.push(getElectionInterviewLPLink(electionSlug));
+    } else if (billId) {
       router.push(getInterviewLPLink(billId, previewToken));
     } else {
       router.push("/");

@@ -41,6 +41,27 @@ describe("resolveChatModel", () => {
     expect(modelName).toBe("openai/gpt-4o");
   });
 
+  it("OPENAI_API_KEY のみがある場合は指定された openai モデルインスタンスを返す", () => {
+    delete process.env.AI_GATEWAY_API_KEY;
+    process.env.OPENAI_API_KEY = "sk-mock-key";
+
+    const { model, modelName } = resolveChatModel(undefined, "openai/gpt-5.2");
+    expect(typeof model).toBe("object");
+    expect(modelName).toBe("openai/gpt-5.2");
+  });
+
+  it("OPENAI_API_KEY のみがあり他プロバイダ指定時は openai/gpt-4o にフォールバックする", () => {
+    delete process.env.AI_GATEWAY_API_KEY;
+    process.env.OPENAI_API_KEY = "sk-mock-key";
+
+    const { model, modelName } = resolveChatModel(
+      undefined,
+      "google/gemini-3-flash"
+    );
+    expect(typeof model).toBe("object");
+    expect(modelName).toBe("openai/gpt-4o");
+  });
+
   it("キーがない場合でもフォールバックとしてデフォルトモデルを返す", () => {
     delete process.env.AI_GATEWAY_API_KEY;
     delete process.env.OPENAI_API_KEY;

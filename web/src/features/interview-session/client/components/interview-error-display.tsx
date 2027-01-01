@@ -10,6 +10,22 @@ interface InterviewErrorDisplayProps {
   isRetrying: boolean;
 }
 
+const DEFAULT_ERROR_MESSAGE = "エラーが発生しました。もう一度お試しください。";
+
+function formatDisplayErrorMessage(error: Error): string {
+  const message = error.message?.trim();
+  if (!message) return DEFAULT_ERROR_MESSAGE;
+  // サーバーがHTMLエラーページ等を返した場合に生HTMLを表示しない
+  if (
+    message.startsWith("<") ||
+    message.includes("<!DOCTYPE") ||
+    message.includes("<html")
+  ) {
+    return DEFAULT_ERROR_MESSAGE;
+  }
+  return message;
+}
+
 export function InterviewErrorDisplay({
   error,
   canRetry,
@@ -23,7 +39,9 @@ export function InterviewErrorDisplay({
       <div className="flex gap-1 items-center">
         <AlertCircle className="w-5 h-5 text-red-500 mt-0.5 flex-shrink-0" />
         <div className="flex-1">
-          <p className="text-sm text-red-500">{error?.message}</p>
+          <p className="text-sm text-red-500">
+            {formatDisplayErrorMessage(error)}
+          </p>
         </div>
       </div>
 

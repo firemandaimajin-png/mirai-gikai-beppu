@@ -8,25 +8,27 @@ import {
   interviewChatResponseSchema,
 } from "@/features/interview-session/shared/schemas";
 import {
+  getInterviewWrapUpState,
+  INTERVIEW_SUMMARY_REQUEST_MESSAGE,
+} from "../utils/interview-wrap-up";
+import {
   buildMessagesForApi,
   type ConversationMessage,
   convertPartialReport,
 } from "../utils/message-utils";
-import {
-  getInterviewWrapUpState,
-  INTERVIEW_SUMMARY_REQUEST_MESSAGE,
-} from "../utils/interview-wrap-up";
 import { useInterviewRetry } from "./use-interview-retry";
 import { type InitialMessage, useParsedMessages } from "./use-parsed-messages";
 import { useQuickReplies } from "./use-quick-replies";
 
 interface UseInterviewChatProps {
-  billId: string;
+  billId?: string;
+  interviewConfigId?: string;
   initialMessages: InitialMessage[];
 }
 
 export function useInterviewChat({
   billId,
+  interviewConfigId,
   initialMessages,
 }: UseInterviewChatProps) {
   // 初期メッセージのパース
@@ -155,6 +157,7 @@ export function useInterviewChat({
         userMessageText
       ),
       billId,
+      interviewConfigId,
       currentStage,
       nextQuestionId,
     };
@@ -234,7 +237,7 @@ export function useInterviewChat({
     stage,
     messages,
     isLoading: isChatLoading,
-    error: error || retry.displayError,
+    error: retry.displayError || error,
     object,
     streamingReportData,
     currentQuickReplies,

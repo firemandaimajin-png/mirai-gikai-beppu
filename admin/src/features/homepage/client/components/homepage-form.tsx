@@ -7,6 +7,7 @@ import {
   type HomepageRecord,
   homepageFields,
   homepageKeys,
+  isHomepageUrl,
   parseHomepageContent,
 } from "@mirai-gikai/shared/homepage/content";
 import { resolveCouncilActivityStatus } from "@mirai-gikai/shared/homepage/session-status";
@@ -48,11 +49,18 @@ export function HomepageForm({
   const [preview, setPreview] = useState<HomepageContent | null>(null);
   const [confirmed, setConfirmed] = useState(false);
   const [busy, setBusy] = useState(false);
+  const [uploadingKey, setUploadingKey] = useState<HomepageField | null>(null);
+  const [fieldErrors, setFieldErrors] = useState<
+    Partial<Record<HomepageField, string>>
+  >({});
   const [error, setError] = useState("");
   const [message, setMessage] = useState("");
   const hasFiles = Object.keys(files).length > 0;
   const errorRef = useRef<HTMLParagraphElement>(null);
   const previewRef = useRef<HTMLElement>(null);
+  const fileInputRefs = useRef<
+    Partial<Record<HomepageField, HTMLInputElement | null>>
+  >({});
 
   // 確認ボタンはフォームの下端にあるため、結果（エラー/プレビュー）が見える位置まで移動する
   useEffect(() => {
@@ -67,6 +75,17 @@ export function HomepageForm({
     setConfirmed(false);
     setMessage("");
     setError("");
+    setFieldErrors({});
+  }
+
+  function clearFileSelection(key: HomepageField) {
+    setFiles((current) => {
+      const next = { ...current };
+      delete next[key];
+      return next;
+    });
+    const inputEl = fileInputRefs.current[key];
+    if (inputEl) inputEl.value = "";
   }
 
   function change(key: HomepageField, value: string) {
@@ -78,28 +97,33 @@ export function HomepageForm({
     const file = files[key];
     if (!file) return;
     setBusy(true);
+    setUploadingKey(key);
     invalidatePreview();
     try {
       const input = new FormData();
       input.set("image", file);
       const result = await onUpload(input);
       if (!result.url) {
-        setError(result.error ?? "アップロード結果を確認できませんでした");
+        const uploadError =
+          result.error ?? "アップロード結果を確認できませんでした";
+        setError(uploadError);
+        setFieldErrors((current) => ({ ...current, [key]: uploadError }));
         return;
       }
       change(key, result.url);
-      setFiles((current) => {
-        const next = { ...current };
-        delete next[key];
-        return next;
-      });
+      clearFileSelection(key);
       setMessage(
         "画像をアップロードしました。トップページにはまだ反映されません。プレビュー後に保存してください。"
       );
     } catch (error) {
       console.error("Homepage image upload failed:", error);
       setError("画像をアップロードできませんでした");
+      setFieldErrors((current) => ({
+        ...current,
+        [key]: "画像をアップロードできませんでした",
+      }));
     } finally {
+      setUploadingKey(null);
       setBusy(false);
     }
   }
@@ -149,6 +173,7 @@ export function HomepageForm({
       console.error("Homepage save failed:", error);
       setError("トップページを保存できませんでした");
     } finally {
+      setUploadingKey(null);
       setBusy(false);
     }
   }
@@ -260,23 +285,46 @@ export function HomepageForm({
                       />
                     )}
                     {field.kind === "image" && (
-                      <div className="space-y-2">
+                      <div className="space-y-2 rounded-md border bg-muted/20 p-3">
+                        {form[key] && isHomepageUrl(form[key]) && (
+                          <div className="space-y-1">
+                            <p className="text-xs text-muted-foreground">
+                              現在の画像
+                            </p>
+                            <Image
+                              src={resolvePreviewUrl(form[key], webUrl)}
+                              alt={`${field.label}の現在の画像`}
+                              width={320}
+                              height={120}
+                              unoptimized
+                              className="max-h-28 w-auto max-w-full rounded border bg-background object-contain"
+                            />
+                          </div>
+                        )}
                         <Input
+                          ref={(element) => {
+                            fileInputRefs.current[key] = element;
+                          }}
                           aria-label={`${field.label}のファイル`}
                           type="file"
                           accept={imageFileAccept}
                           onChange={(event) => {
                             const file = event.target.files?.[0];
-                            event.target.value = "";
                             if (!file) return;
                             invalidatePreview();
                             if (
                               file.size > imageFileLimit ||
                               !imageFileAccept.split(",").includes(file.type)
                             ) {
-                              setError(
-                                "5MB以下のPNG・JPEG・GIF・WebPを選んでください"
-                              );
+                              event.target.value = "";
+                              clearFileSelection(key);
+                              const validationError =
+                                "5MB以下のPNG・JPEG・GIF・WebPを選んでください";
+                              setError(validationError);
+                              setFieldErrors((current) => ({
+                                ...current,
+                                [key]: validationError,
+                              }));
                               return;
                             }
                             setFiles((current) => ({
@@ -285,32 +333,45 @@ export function HomepageForm({
                             }));
                           }}
                         />
-                        {files[key] && (
-                          <div className="flex flex-wrap items-center gap-2">
-                            <span>{files[key]?.name}</span>
-                            <Button
-                              type="button"
-                              variant="outline"
-                              onClick={() => upload(key)}
-                            >
-                              {field.label}をアップロード
-                            </Button>
-                            <Button
-                              type="button"
-                              variant="outline"
-                              onClick={() => {
-                                setFiles((current) => {
-                                  const next = { ...current };
-                                  delete next[key];
-                                  return next;
-                                });
-                                invalidatePreview();
-                              }}
-                            >
-                              選択を取り消す
-                            </Button>
-                          </div>
+                        {fieldErrors[key] && (
+                          <p className="text-sm text-destructive">
+                            {fieldErrors[key]}
+                          </p>
                         )}
+                        <div className="flex flex-wrap items-center gap-2">
+                          <Button
+                            type="button"
+                            variant="outline"
+                            disabled={!files[key] || busy}
+                            onClick={() => upload(key)}
+                          >
+                            {uploadingKey === key
+                              ? "アップロード中..."
+                              : `${field.label}をアップロード`}
+                          </Button>
+                          {files[key] ? (
+                            <>
+                              <span className="text-sm">
+                                {files[key]?.name}
+                              </span>
+                              <Button
+                                type="button"
+                                variant="outline"
+                                onClick={() => {
+                                  clearFileSelection(key);
+                                  invalidatePreview();
+                                }}
+                              >
+                                選択を取り消す
+                              </Button>
+                            </>
+                          ) : (
+                            <span className="text-xs text-muted-foreground">
+                              画像ファイルを選択してからアップロードを押してください（PNG・JPEG・GIF・WebP
+                              / 5MB以下）
+                            </span>
+                          )}
+                        </div>
                       </div>
                     )}
                   </div>

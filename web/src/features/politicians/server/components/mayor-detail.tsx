@@ -1,5 +1,8 @@
 import "server-only";
-import { belongsToMayor } from "@mirai-gikai/shared/politicians/office-history";
+import {
+  belongsToMayor,
+  resolveMayorOfficeTerms,
+} from "@mirai-gikai/shared/politicians/office-history";
 import { notFound } from "next/navigation";
 import { findMayorConferences } from "@/features/press-conferences/server/repositories/mayor-conference-repository";
 import { MayorDetailContent } from "../../client/components/mayor-detail-content";
@@ -30,7 +33,14 @@ export async function MayorDetail({
     findMayorConferences(),
     findOfficeTerms(),
   ]);
-  const personTerms = terms.filter((term) => term.mayor_id === mayor?.id);
+  const resolvedTerms = resolveMayorOfficeTerms(
+    mayor,
+    terms,
+    historicalId !== undefined
+  );
+  const personTerms = resolvedTerms.filter(
+    (term) => term.mayor_id === mayor?.id
+  );
   if (historicalId && (!mayor || personTerms.length === 0)) notFound();
   const former =
     historicalId !== undefined &&
@@ -42,14 +52,14 @@ export async function MayorDetail({
       proposals={
         mayor
           ? proposals.filter((proposal) =>
-              belongsToMayor(proposal.date, mayor.id, terms)
+              belongsToMayor(proposal.date, mayor.id, resolvedTerms)
             )
           : []
       }
       conferences={
         mayor
           ? conferences.filter((conference) =>
-              belongsToMayor(conference.held_at, mayor.id, terms)
+              belongsToMayor(conference.held_at, mayor.id, resolvedTerms)
             )
           : []
       }

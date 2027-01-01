@@ -2,12 +2,27 @@ import type { Database } from "@mirai-gikai/supabase";
 import { unstable_cache } from "next/cache";
 import { CACHE_TAGS } from "@/lib/cache-tags";
 import {
+  findInterviewConfigById,
   findLatestInterviewConfigByBillId,
   findPublicInterviewConfigByBillId,
 } from "../repositories/interview-config-repository";
 
 export type InterviewConfig =
   Database["public"]["Tables"]["interview_configs"]["Row"];
+
+/**
+ * IDからインタビュー設定を取得（選挙など bill_id を持たない設定にも対応）
+ */
+export async function getInterviewConfigByIdAdmin(
+  interviewConfigId: string
+): Promise<InterviewConfig | null> {
+  const { data, error } = await findInterviewConfigById(interviewConfigId);
+  if (error) {
+    console.error("Failed to fetch interview config by id:", error);
+    return null;
+  }
+  return data ?? null;
+}
 
 /**
  * 管理者用のインタビュー設定取得

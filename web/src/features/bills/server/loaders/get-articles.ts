@@ -261,7 +261,7 @@ async function fetchBillsWithSource(
  * 「生の声」に採用され、本人・管理者とも公開済みのAIインタビュー回答を取得する。
  * 採用列が未適用の環境では記事表示を止めないよう空で返す。
  */
-async function fetchFeaturedTopicVoices(
+export async function fetchFeaturedTopicVoices(
   supabase: ReturnType<typeof createAdminClient>
 ): Promise<Map<string, TopicVoice[]>> {
   const { data, error } = await supabase

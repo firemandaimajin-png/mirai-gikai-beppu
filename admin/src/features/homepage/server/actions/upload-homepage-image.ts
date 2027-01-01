@@ -4,9 +4,12 @@ import { randomUUID } from "node:crypto";
 import { createAdminClient } from "@mirai-gikai/supabase";
 import { requireAdmin } from "@/features/auth/server/lib/auth-server";
 import {
+  imageFileAccept,
   imageFileLimit,
   validateImageFile,
 } from "@/features/content-management/shared/utils/image-file";
+
+const HOMEPAGE_IMAGES_BUCKET = "homepage-images";
 
 export async function uploadHomepageImage(input: FormData) {
   await requireAdmin();
@@ -16,12 +19,28 @@ export async function uploadHomepageImage(input: FormData) {
       throw new Error("5MB以下の画像ファイルを選んでください");
     const bytes = new Uint8Array(await file.arrayBuffer());
     const extension = validateImageFile(bytes, file.type);
-    const storage = createAdminClient().storage.from("homepage-images");
+    const adminClient = createAdminClient();
+    const storage = adminClient.storage.from(HOMEPAGE_IMAGES_BUCKET);
     const path = `${randomUUID()}.${extension}`;
-    const { error } = await storage.upload(path, bytes, {
+    const uploadOptions = {
       contentType: file.type,
       upsert: false,
-    });
+    };
+    let { error } = await storage.upload(path, bytes, uploadOptions);
+    if (error?.message.toLowerCase().includes("bucket not found")) {
+      const { error: createBucketError } =
+        await adminClient.storage.createBucket(HOMEPAGE_IMAGES_BUCKET, {
+          public: true,
+          fileSizeLimit: imageFileLimit,
+          allowedMimeTypes: imageFileAccept.split(","),
+        });
+      if (createBucketError) {
+        throw new Error(
+          `画像保存用バケットを作成できません: ${createBucketError.message}`
+        );
+      }
+      ({ error } = await storage.upload(path, bytes, uploadOptions));
+    }
     if (error)
       throw new Error(`画像をアップロードできません: ${error.message}`);
     return { url: storage.getPublicUrl(path).data.publicUrl };

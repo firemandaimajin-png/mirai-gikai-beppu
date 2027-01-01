@@ -1,4 +1,4 @@
-"use server";
+﻿"use server";
 
 import { requireAdmin } from "@/features/auth/server/lib/auth-server";
 import {
@@ -134,7 +134,7 @@ export async function duplicateInterviewConfig(
     // 元の設定を取得
     const originalConfig = await findInterviewConfigById(configId);
 
-    if (!originalConfig) {
+    if (!originalConfig || !originalConfig.bill_id) {
       return {
         success: false,
         error: "複製元のインタビュー設定が見つかりません",
@@ -147,12 +147,6 @@ export async function duplicateInterviewConfig(
     // 新しい設定を作成（ステータスは非公開で複製）
     let newConfig: { id: string };
     try {
-      if (!originalConfig.bill_id) {
-        return {
-          success: false,
-          error: "議案に紐づくインタビューのみ複製できます",
-        };
-      }
       newConfig = await createInterviewConfigRecord({
         bill_id: originalConfig.bill_id,
         name: `${originalConfig.name}（コピー）`,

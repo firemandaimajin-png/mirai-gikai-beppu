@@ -33,8 +33,8 @@ vi.mock("@ai-sdk/react", () => ({
   ),
 }));
 
-import { useInterviewChat } from "./use-interview-chat";
 import { INTERVIEW_SUMMARY_REQUEST_MESSAGE } from "../utils/interview-wrap-up";
+import { useInterviewChat } from "./use-interview-chat";
 
 const DEFAULT_BILL_ID = "bill-123";
 const summaryInitialMessages = [

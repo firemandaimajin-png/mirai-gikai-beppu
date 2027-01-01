@@ -326,7 +326,13 @@ export function BillCard({ bill, onOpenAiModal }: BillCardProps) {
             size="sm"
             className="gap-1.5 bg-brand text-xs font-bold text-white hover:bg-brand/90"
           >
-            <Link href={`/bills/${bill.id}`}>
+            <Link
+              href={
+                bill.has_interview_config && siteConfig.features.aiInterview
+                  ? `/bills/${bill.id}/interview`
+                  : `/bills/${bill.id}`
+              }
+            >
               <MessageSquareText aria-hidden="true" className="size-4" />
               {talkButtonLabel}
             </Link>

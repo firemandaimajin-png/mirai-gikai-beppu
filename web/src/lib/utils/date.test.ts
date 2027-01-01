@@ -48,6 +48,14 @@ describe("formatDateJST", () => {
   it("zero-pads single-digit month and day", () => {
     expect(formatDateJST("2025-01-05T12:00:00+09:00")).toBe("2025/01/05");
   });
+
+  it("formats Japanese year-month-day strings without throwing", () => {
+    expect(formatDateJST("2026年6月12日")).toBe("2026/06/12");
+  });
+
+  it("returns unparseable date strings as-is without throwing", () => {
+    expect(formatDateJST("令和8年6月12日")).toBe("令和8年6月12日");
+  });
 });
 
 describe("getJapanTime", () => {

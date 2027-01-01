@@ -1,5 +1,5 @@
 import "server-only";
-import { ChevronRight, FileText, Landmark } from "lucide-react";
+import { ChevronRight, Landmark } from "lucide-react";
 import Link from "next/link";
 import { PhotoBackground } from "@/components/layouts/photo-background";
 import { siteConfig } from "@/config/site.config";
@@ -48,7 +48,7 @@ export function CommitteesView({
   return (
     <div className="flex flex-col gap-10">
       <header className="relative isolate overflow-hidden rounded-2xl px-6 py-6 flex flex-col gap-3">
-        <PhotoBackground variant="contain" tone="pink" page="committees" />
+        <PhotoBackground variant="banner" tone="pink" page="committees" />
         <span className="inline-flex items-center gap-1.5 text-xs font-medium text-primary-accent bg-white/70 rounded-full px-3 py-1 w-fit">
           <Landmark className="w-3.5 h-3.5" />
           本会議・委員会アーカイブ
@@ -67,26 +67,6 @@ export function CommitteesView({
         </p>
       )}
       <div className="grid gap-3 sm:grid-cols-2 lg:grid-cols-3">
-        <Link href="/bills">
-          <div className="flex h-full items-center justify-between gap-2 rounded-2xl border border-mirai-border bg-white p-6 transition-all duration-200 hover:border-primary/50 hover:shadow-md">
-            <div>
-              <div className="mb-2 text-xs text-mirai-text-muted">
-                <span className="rounded-full bg-mirai-gradient-end px-2 py-0.5 text-xs font-medium text-primary-accent">
-                  議案
-                </span>
-              </div>
-              <div className="text-lg font-bold text-mirai-text">
-                <FileText aria-hidden="true" className="mr-2 inline size-5" />
-                議案の解説
-              </div>
-              <div className="mt-1 text-xs text-mirai-text-muted">
-                議案の内容や暮らしへの影響を見る
-              </div>
-            </div>
-            <ChevronRight className="size-5 shrink-0 text-primary-accent" />
-          </div>
-        </Link>
-
         {/* 本会議への入り口 */}
         {plenaryMeetings.length > 0 && (
           <Link href={`/committees/plenary`}>

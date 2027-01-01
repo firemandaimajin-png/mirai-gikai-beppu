@@ -68,6 +68,7 @@ export function BillVotesManager({
   );
   const [isSaving, setIsSaving] = useState(false);
   const [isDeleting, setIsDeleting] = useState(false);
+  const [saveError, setSaveError] = useState<string | null>(null);
 
   const counts = summarizeVoteCounts(votes);
   const factionGroups = groupVotesByFaction(votes);
@@ -83,6 +84,7 @@ export function BillVotesManager({
   };
 
   const handleSave = async () => {
+    setSaveError(null);
     setIsSaving(true);
     try {
       const parsedPage = Number.parseInt(sourcePage, 10);
@@ -101,10 +103,14 @@ export function BillVotesManager({
         toast.success("議会の賛否データを保存しました");
         router.refresh();
       } else {
-        toast.error(result.error ?? "保存に失敗しました");
+        const message = result.error ?? "保存に失敗しました";
+        setSaveError(message);
+        toast.error(message);
       }
     } catch {
-      toast.error("予期しないエラーが発生しました");
+      const message = "予期しないエラーが発生しました";
+      setSaveError(message);
+      toast.error(message);
     } finally {
       setIsSaving(false);
     }
@@ -152,7 +158,7 @@ export function BillVotesManager({
       <CardContent className="space-y-6">
         <div className="grid grid-cols-1 gap-4 md:grid-cols-2">
           <div className="space-y-2">
-            <Label htmlFor="vote-bill-number">議案番号</Label>
+            <Label htmlFor="vote-bill-number">議案番号（必須）</Label>
             <Input
               id="vote-bill-number"
               value={billNumber}
@@ -161,7 +167,7 @@ export function BillVotesManager({
             />
           </div>
           <div className="space-y-2">
-            <Label htmlFor="vote-decision-date">議決日</Label>
+            <Label htmlFor="vote-decision-date">議決日（必須）</Label>
             <Input
               id="vote-decision-date"
               value={decisionDate}
@@ -170,7 +176,7 @@ export function BillVotesManager({
             />
           </div>
           <div className="space-y-2 md:col-span-2">
-            <Label htmlFor="vote-target-title">公式件名</Label>
+            <Label htmlFor="vote-target-title">公式件名（必須）</Label>
             <Input
               id="vote-target-title"
               value={targetTitle}
@@ -179,7 +185,7 @@ export function BillVotesManager({
             />
           </div>
           <div className="space-y-2">
-            <Label htmlFor="vote-meeting">会議名</Label>
+            <Label htmlFor="vote-meeting">会議名（必須）</Label>
             <Input
               id="vote-meeting"
               value={meeting}
@@ -198,7 +204,7 @@ export function BillVotesManager({
             />
           </div>
           <div className="space-y-2 md:col-span-2">
-            <Label htmlFor="vote-source-url">公式賛否一覧PDF URL</Label>
+            <Label htmlFor="vote-source-url">公式賛否一覧PDF URL（任意）</Label>
             <Input
               id="vote-source-url"
               value={sourceUrl}
@@ -278,6 +284,24 @@ export function BillVotesManager({
             </div>
           ))}
         </div>
+
+        {votes.length === 0 && (
+          <p
+            className="rounded-md border border-amber-200 bg-amber-50 px-3 py-2 text-sm text-amber-800"
+            role="status"
+          >
+            在職中の議員名簿データが登録されていないため、賛否データを保存できません。
+          </p>
+        )}
+
+        {saveError && (
+          <p
+            className="rounded-md border border-red-200 bg-red-50 px-3 py-2 text-sm text-red-700"
+            role="alert"
+          >
+            {saveError}
+          </p>
+        )}
 
         <div className="flex items-center justify-between gap-3 border-t pt-4">
           {existingVote ? (

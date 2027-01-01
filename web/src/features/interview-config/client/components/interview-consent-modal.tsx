@@ -1,23 +1,24 @@
 "use client";
 
+import { getElectionInterviewChatLink } from "@mirai-gikai/shared/elections/election-interview";
 import { ArrowRight } from "lucide-react";
 import { useRouter } from "next/navigation";
 import { useState } from "react";
 import Markdown from "react-markdown";
 import { Button } from "@/components/ui/button";
-import { Input } from "@/components/ui/input";
-import { Label } from "@/components/ui/label";
-import { siteConfig } from "@/config/site.config";
 import {
   Dialog,
   DialogContent,
   DialogHeader,
   DialogTitle,
 } from "@/components/ui/dialog";
+import { Input } from "@/components/ui/input";
+import { Label } from "@/components/ui/label";
 import { ScrollArea } from "@/components/ui/scroll-area";
+import { siteConfig } from "@/config/site.config";
 import { getInterviewChatLink } from "@/features/interview-config/shared/utils/interview-links";
-import { formatPolicyReviewPhrase } from "@/lib/utils/party-text";
 import { createInterviewSession } from "@/features/interview-session/server/actions/create-interview-session";
+import { formatPolicyReviewPhrase } from "@/lib/utils/party-text";
 
 const TERMS_MARKDOWN = `本サービスは、AIを活用したインタビュー機能を提供しています。ご利用にあたり、以下の事項にご同意いただく必要があります。
 
@@ -92,7 +93,8 @@ const TERMS_MARKDOWN = `本サービスは、AIを活用したインタビュー
 interface InterviewConsentModalProps {
   open: boolean;
   onOpenChange: (open: boolean) => void;
-  billId: string;
+  billId?: string;
+  electionSlug?: string;
   interviewConfigId: string;
   previewToken?: string;
 }
@@ -101,6 +103,7 @@ export function InterviewConsentModal({
   open,
   onOpenChange,
   billId,
+  electionSlug,
   interviewConfigId,
   previewToken,
 }: InterviewConsentModalProps) {
@@ -118,7 +121,11 @@ export function InterviewConsentModal({
         await createInterviewSession({ interviewConfigId, nickname });
       }
       onOpenChange(false);
-      router.push(getInterviewChatLink(billId, previewToken));
+      router.push(
+        electionSlug
+          ? getElectionInterviewChatLink(electionSlug)
+          : getInterviewChatLink(billId ?? "", previewToken)
+      );
     } catch {
       setErrorMessage(
         "開始できませんでした。時間をおいてもう一度お試しください。"

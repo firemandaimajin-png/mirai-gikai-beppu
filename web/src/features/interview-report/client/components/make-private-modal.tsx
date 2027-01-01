@@ -4,14 +4,14 @@ import { ArrowRight, Lock } from "lucide-react";
 import Image from "next/image";
 import type { ReactNode } from "react";
 import { Button } from "@/components/ui/button";
-import { siteConfig } from "@/config/site.config";
-import { formatPolicyReviewPhrase } from "@/lib/utils/party-text";
 import {
   Dialog,
   DialogContent,
   DialogHeader,
   DialogTitle,
 } from "@/components/ui/dialog";
+import { siteConfig } from "@/config/site.config";
+import { formatPolicyReviewPhrase } from "@/lib/utils/party-text";
 
 interface MakePrivateModalProps {
   open: boolean;

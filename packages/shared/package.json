@@ -1,4 +1,4 @@
-{
+﻿{
   "name": "@mirai-gikai/shared",
   "version": "1.0.0",
   "private": true,
@@ -75,13 +75,21 @@
       "types": "./src/politicians/speech-speaker.ts",
       "default": "./src/politicians/speech-speaker.ts"
     },
-    "./election/mayor-election": {
-      "types": "./src/election/mayor-election.ts",
-      "default": "./src/election/mayor-election.ts"
-    },
     "./stream/inject-json-fields": {
       "types": "./src/stream/inject-json-fields.ts",
       "default": "./src/stream/inject-json-fields.ts"
+    },
+    "./elections/election-constants": {
+      "types": "./src/elections/election-constants.ts",
+      "default": "./src/elections/election-constants.ts"
+    },
+    "./elections/election-utils": {
+      "types": "./src/elections/election-utils.ts",
+      "default": "./src/elections/election-utils.ts"
+    },
+    "./elections/election-interview": {
+      "types": "./src/elections/election-interview.ts",
+      "default": "./src/elections/election-interview.ts"
     }
   },
   "devDependencies": {

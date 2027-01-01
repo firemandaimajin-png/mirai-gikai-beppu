@@ -23,6 +23,8 @@ type SessionRow = {
   session_title?: string;
   date?: string;
   content?: string | null;
+  pdf_url?: string | null;
+  show_full_text?: boolean | null;
   summary?: string | null;
   detailed_summary?: string | null;
   decisions?: string | null;

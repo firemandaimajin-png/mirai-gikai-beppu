@@ -7,7 +7,13 @@ import {
   streamText,
 } from "ai";
 import { getBillByIdAdmin } from "@/features/bills/server/loaders/get-bill-by-id-admin";
-import { getInterviewConfigAdmin } from "@/features/interview-config/server/loaders/get-interview-config-admin";
+import type { BillWithContent } from "@/features/bills/shared/types";
+import { resolveChatModel } from "@/features/chat/server/utils/resolve-chat-model";
+import type { InterviewConfig } from "@/features/interview-config/server/loaders/get-interview-config-admin";
+import {
+  getInterviewConfigAdmin,
+  getInterviewConfigByIdAdmin,
+} from "@/features/interview-config/server/loaders/get-interview-config-admin";
 import { getInterviewQuestions } from "@/features/interview-config/server/loaders/get-interview-questions";
 import { createInterviewSession } from "@/features/interview-session/server/actions/create-interview-session";
 import { getInterviewMessages } from "@/features/interview-session/server/loaders/get-interview-messages";
@@ -16,8 +22,6 @@ import {
   interviewChatTextSchema,
   interviewChatWithReportSchema,
 } from "@/features/interview-session/shared/schemas";
-import type { BillWithContent } from "@/features/bills/shared/types";
-import type { InterviewConfig } from "@/features/interview-config/server/loaders/get-interview-config-admin";
 import type {
   InterviewChatRequestParams,
   InterviewMessage,
@@ -65,6 +69,7 @@ export type InterviewChatDeps = {
 export async function handleInterviewChatRequest({
   messages,
   billId,
+  interviewConfigId,
   currentStage,
   isRetry = false,
   deps,
@@ -76,10 +81,14 @@ export async function handleInterviewChatRequest({
   const getInterviewConfigFn =
     deps?.getInterviewConfig ?? getInterviewConfigAdmin;
   const getBillFn = deps?.getBill ?? getBillByIdAdmin;
-  const [interviewConfig, bill] = await Promise.all([
-    getInterviewConfigFn(billId),
-    getBillFn(billId),
-  ]);
+  const [interviewConfig, bill] = billId
+    ? await Promise.all([getInterviewConfigFn(billId), getBillFn(billId)])
+    : interviewConfigId
+      ? await Promise.all([
+          getInterviewConfigByIdAdmin(interviewConfigId),
+          Promise.resolve(null),
+        ])
+      : [null, null];
 
   if (!interviewConfig) {
     throw new Error("Interview config not found");
@@ -177,7 +186,7 @@ export async function handleInterviewChatRequest({
     configChatModel: interviewConfig.chat_model,
     telemetry: {
       sessionId: session.id,
-      billId,
+      billId: billId ?? interviewConfig.id,
       traceId,
       stage: currentStage,
     },
@@ -214,16 +223,15 @@ async function generateStreamingResponse({
     stage: string;
   };
 }) {
-  // summaryフェーズもchatフェーズも設定のモデルを優先（無料枠で使えないモデルを避ける）
-  const model = isSummaryPhase
-    ? (summaryModel ?? configChatModel ?? DEFAULT_INTERVIEW_CHAT_MODEL)
-    : (chatModel ?? configChatModel ?? DEFAULT_INTERVIEW_CHAT_MODEL);
+  // summaryフェーズもchatフェーズも設定のモデルを優先（AI Gateway未設定時はOpenAI直接呼び出しにフォールバック）
+  const targetModelId = configChatModel ?? DEFAULT_INTERVIEW_CHAT_MODEL;
+  const { model } = resolveChatModel(
+    isSummaryPhase ? summaryModel : chatModel,
+    targetModelId
+  );
 
   const handleError = (error: unknown) => {
     console.error("LLM generation error:", error);
-    throw new Error(
-      `LLM generation failed: ${error instanceof Error ? error.message : String(error)}`
-    );
   };
 
   const handleFinish = async (event: { text?: string }) => {

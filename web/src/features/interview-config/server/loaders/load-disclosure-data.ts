@@ -1,9 +1,9 @@
 import "server-only";
 
 import type { BillWithContent } from "@/features/bills/shared/types";
+import { buildSummarySystemPrompt } from "@/features/interview-session/shared/utils/build-summary-system-prompt";
 import { buildBulkModeSystemPrompt } from "@/features/interview-session/shared/utils/interview-logic/bulk-mode";
 import { buildLoopModeSystemPrompt } from "@/features/interview-session/shared/utils/interview-logic/loop-mode";
-import { buildSummarySystemPrompt } from "@/features/interview-session/shared/utils/build-summary-system-prompt";
 import type { InterviewConfig } from "./get-interview-config";
 import { getInterviewQuestions } from "./get-interview-questions";
 

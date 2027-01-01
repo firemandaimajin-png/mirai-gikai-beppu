@@ -1,4 +1,4 @@
-import {
+﻿import {
   BarChart3,
   Bell,
   BookOpen,
@@ -81,12 +81,6 @@ export const contentLinks = [
     icon: UserRound,
   },
   {
-    href: "/election",
-    label: "選挙特設ページ",
-    description: "市長選挙の日程・候補者・争点比較を更新",
-    icon: Vote,
-  },
-  {
     href: "/politician-speeches",
     label: "議員の発言",
     description: "議事録に基づく発言紹介を確認・公開",
@@ -103,6 +97,12 @@ export const contentLinks = [
     label: "インタビュー確認・公開",
     description: "回答・チャット履歴を確認し、要約を記事の「生の声」に掲載",
     icon: MessagesSquare,
+  },
+  {
+    href: "/elections",
+    label: "選挙特設ページ",
+    description: "選挙設定・争点・候補者情報・開票結果を管理",
+    icon: Vote,
   },
 ];
 
