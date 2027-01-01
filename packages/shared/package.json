@@ -75,6 +75,10 @@
       "types": "./src/politicians/speech-speaker.ts",
       "default": "./src/politicians/speech-speaker.ts"
     },
+    "./election/mayor-election": {
+      "types": "./src/election/mayor-election.ts",
+      "default": "./src/election/mayor-election.ts"
+    },
     "./stream/inject-json-fields": {
       "types": "./src/stream/inject-json-fields.ts",
       "default": "./src/stream/inject-json-fields.ts"

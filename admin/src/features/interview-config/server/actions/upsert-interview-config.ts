@@ -89,7 +89,9 @@ export async function updateInterviewConfig(
     if (validatedData.status === "public") {
       // まず現在の設定のbill_idを取得
       const currentConfig = await findInterviewConfigBillId(configId);
-      await closeOtherPublicConfigs(currentConfig.bill_id, configId);
+      if (currentConfig.bill_id) {
+        await closeOtherPublicConfigs(currentConfig.bill_id, configId);
+      }
     }
 
     // 更新
@@ -145,6 +147,12 @@ export async function duplicateInterviewConfig(
     // 新しい設定を作成（ステータスは非公開で複製）
     let newConfig: { id: string };
     try {
+      if (!originalConfig.bill_id) {
+        return {
+          success: false,
+          error: "議案に紐づくインタビューのみ複製できます",
+        };
+      }
       newConfig = await createInterviewConfigRecord({
         bill_id: originalConfig.bill_id,
         name: `${originalConfig.name}（コピー）`,

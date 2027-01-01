@@ -14,6 +14,7 @@ import {
   Tags,
   UserRound,
   Users,
+  Vote,
 } from "lucide-react";
 import { siteConfig } from "@/config/site.config";
 
@@ -78,6 +79,12 @@ export const contentLinks = [
     label: `${siteConfig.mayorLabel}プロフィール`,
     description: `${siteConfig.mayorLabel}の氏名・写真・経歴・公式リンクを更新`,
     icon: UserRound,
+  },
+  {
+    href: "/election",
+    label: "選挙特設ページ",
+    description: "市長選挙の日程・候補者・争点比較を更新",
+    icon: Vote,
   },
   {
     href: "/politician-speeches",

@@ -42,7 +42,7 @@ export async function findInterviewConfigById(
 
 export async function findInterviewConfigBillId(
   configId: string
-): Promise<{ bill_id: string }> {
+): Promise<{ bill_id: string | null }> {
   const supabase = createAdminClient();
   const { data, error } = await supabase
     .from("interview_configs")

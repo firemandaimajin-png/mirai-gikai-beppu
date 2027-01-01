@@ -12,6 +12,7 @@ export const WEB_CACHE_TAGS = {
   DIET_SESSIONS: "diet-sessions",
   INTERVIEW_CONFIGS: "interview-configs",
   POLITICIANS: "politicians",
+  ELECTION: "election",
 } as const;
 
 export type WebCacheTag = (typeof WEB_CACHE_TAGS)[keyof typeof WEB_CACHE_TAGS];
