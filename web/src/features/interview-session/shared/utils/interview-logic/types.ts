@@ -40,5 +40,5 @@ export interface InterviewPromptInput {
  */
 export interface NextQuestionInput {
   messages: Array<{ role: string; content: string }>;
-  questions: Array<{ id: string }>;
+  questions: Array<{ id: string; question?: string }>;
 }

@@ -279,6 +279,28 @@ describe("calculateBulkModeNextQuestionId", () => {
     expect(result).toBe("q1");
   });
 
+  it("有権者ではない回答では投票予定の質問をスキップする", () => {
+    const result = calculateBulkModeNextQuestionId({
+      messages: [
+        {
+          role: "assistant",
+          content: JSON.stringify({
+            text: "有権者ですか？",
+            question_id: "q1",
+          }),
+        },
+        { role: "user", content: "有権者ではない（市外・町外など）" },
+      ],
+      questions: [
+        { id: "q1", question: "有権者ですか？" },
+        { id: "q2", question: "今回の選挙では投票に行く予定ですか？" },
+        { id: "q3", question: "望むまちの姿は？" },
+      ],
+    });
+
+    expect(result).toBe("q3");
+  });
+
   it("既に回答済みの質問をスキップして次の未回答を返す", () => {
     const result = calculateBulkModeNextQuestionId({
       messages: [
