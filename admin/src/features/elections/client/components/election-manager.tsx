@@ -499,6 +499,16 @@ export function ElectionManager({
                 onCheckedChange={handleToggleInterview}
                 aria-label="匿名AIインタビューを公開する"
               />
+              {interviewConfig && (
+                <Link
+                  href={`/elections/${selected.slug}/interview/${interviewConfig.id}/edit`}
+                >
+                  <Button type="button" variant="outline" size="sm">
+                    <Edit3 className="mr-1.5 h-3.5 w-3.5" />
+                    質問を編集
+                  </Button>
+                </Link>
+              )}
               <Link href={`/election/${selected.slug}/reports`}>
                 <Button type="button" variant="outline" size="sm">
                   みんなの生の声を管理
