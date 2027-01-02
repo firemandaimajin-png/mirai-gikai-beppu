@@ -79,6 +79,10 @@
       "types": "./src/stream/inject-json-fields.ts",
       "default": "./src/stream/inject-json-fields.ts"
     },
+    "./ai/models": {
+      "types": "./src/ai/models.ts",
+      "default": "./src/ai/models.ts"
+    },
     "./elections/election-constants": {
       "types": "./src/elections/election-constants.ts",
       "default": "./src/elections/election-constants.ts"
