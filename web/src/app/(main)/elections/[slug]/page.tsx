@@ -1,4 +1,4 @@
-import { DEFAULT_ELECTION_POLICY_NOTE } from "@mirai-gikai/shared/elections/election-constants";
+﻿import { DEFAULT_ELECTION_POLICY_NOTE } from "@mirai-gikai/shared/elections/election-constants";
 import {
   formatDateWithWeekdayJa,
   getCandidateTermByNoticeDate,

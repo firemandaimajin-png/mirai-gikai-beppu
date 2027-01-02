@@ -183,6 +183,26 @@ export function calculateBulkModeNextQuestionId(
 ): string | undefined {
   const { messages, questions } = params;
   const askedQuestionIds = collectAskedQuestionIds(messages);
-  const nextUnasked = questions.find((q) => !askedQuestionIds.has(q.id));
+  const userMessages = messages
+    .filter((message) => message.role === "user")
+    .map((message) => message.content);
+  const explicitlyNotEligible = userMessages.some((content) =>
+    /有権者ではない|有権者じゃない|有権者でない|投票できない方/.test(content)
+  );
+
+  const nextUnasked = questions.find((question) => {
+    if (askedQuestionIds.has(question.id)) {
+      return false;
+    }
+
+    if (
+      explicitlyNotEligible &&
+      question.question?.includes("投票に行く予定")
+    ) {
+      return false;
+    }
+
+    return true;
+  });
   return nextUnasked?.id;
 }

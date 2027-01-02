@@ -1,5 +1,6 @@
 import { describe, expect, it } from "vitest";
 import {
+  DEFAULT_ELECTION_INTERVIEW_KNOWLEDGE_SOURCE,
   DEFAULT_ELECTION_INTERVIEW_QUESTIONS,
   extractElectionSlugFromPath,
   getElectionInterviewChatLink,
@@ -37,5 +38,14 @@ describe("election-interview", () => {
     expect(
       DEFAULT_ELECTION_INTERVIEW_QUESTIONS.map((q) => q.question_order)
     ).toEqual([1, 2, 3, 4]);
+  });
+
+  it("有権者でない場合は投票予定を聞かないルールを含む", () => {
+    expect(DEFAULT_ELECTION_INTERVIEW_KNOWLEDGE_SOURCE).toContain(
+      "有権者でないことが明らかになった場合は"
+    );
+    expect(DEFAULT_ELECTION_INTERVIEW_QUESTIONS[1].question).toContain(
+      "有権者の場合のみ"
+    );
   });
 });

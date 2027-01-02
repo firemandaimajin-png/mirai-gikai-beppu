@@ -1,4 +1,4 @@
-import "server-only";
+﻿import "server-only";
 
 import { createAdminClient } from "@mirai-gikai/supabase";
 import type { InterviewConfig, InterviewQuestion } from "../../shared/types";
